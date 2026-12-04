@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratory</title>
+  <meta name="description" content="Small tools for you and I.">
+  <link rel="icon" href="/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond&display=swap">
+
+  <style>
+    /* ======================================================================
+       Laboratory
+       1. Tokens  2. Base  3. Layout  4. Components  5. Responsive
+       Class names follow BEM: block__element--modifier.
+       ====================================================================== */
+
+    /* 1. Tokens
+       ====================================================================== */
+
+    :root {
+      color-scheme: dark;
+
+      /* Type */
+      --font-serif: "EB Garamond", Georgia, serif;
+      --font-mono: Monaco, Menlo, Consolas, monospace;
+
+      /* Palette: one token per colour */
+      --white: #fff;
+      --grey-100: #ddd;
+      --grey-600: #888;
+      --grey-700: #777;
+      --charcoal-600: #3a3b40;
+      --charcoal-700: #2a2b2f;
+      --blue: #36a2eb;
+      --green: #00bd7e;
+      --pink: #ff6384;
+      --amber: #f0a030;
+
+      /* Sizing */
+      --container-width: 1104px;
+      --gutter: 1.5rem;
+    }
+
+    /* 2. Base
+       ====================================================================== */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      /* Dot grid, like drafting paper. */
+      background: var(--charcoal-700)
+        radial-gradient(circle, color-mix(in srgb, var(--white) 10%, transparent) 1px, transparent 1.5px)
+        0 0 / 24px 24px;
+      color: var(--grey-100);
+      font-family: var(--font-serif);
+    }
+
+    h1,
+    p {
+      margin: 0;
+    }
+
+    /* 3. Layout
+       ====================================================================== */
+
+    .container {
+      max-width: var(--container-width);
+      margin-inline: auto;
+      padding: 7rem var(--gutter) 6rem;
+    }
+
+    /* 4. Components
+       ====================================================================== */
+
+    /* Masthead ----------------------------------------------------------- */
+
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 4rem;
+    }
+
+    .masthead__title {
+      color: var(--white);
+      font-size: 4.5rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .masthead__subtitle {
+      color: var(--grey-600);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    /* Tools grid --------------------------------------------------------- */
+
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* One tool: a dashed drawing that turns solid in its accent on hover. */
+    .tool {
+      display: flex;
+      flex-direction: column;
+      border: 1px dashed var(--grey-700);
+      background: var(--charcoal-700);
+      text-decoration: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .tool:hover,
+    .tool:focus-visible {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .tool:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tool--green {
+      --accent: var(--green);
+    }
+
+    .tool--amber {
+      --accent: var(--amber);
+    }
+
+    .tool--blue {
+      --accent: var(--blue);
+    }
+
+    .tool--pink {
+      --accent: var(--pink);
+    }
+
+    /* The icon on crosshair centre lines with a construction circle. */
+    .tool__figure {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 132px;
+      border-bottom: 1px dashed var(--charcoal-600);
+    }
+
+    .tool__figure::before,
+    .tool__figure::after {
+      content: "";
+      position: absolute;
+      border: 0 dashed var(--charcoal-600);
+    }
+
+    .tool__figure::before {
+      top: 12px;
+      bottom: 12px;
+      left: 50%;
+      border-left-width: 1px;
+    }
+
+    .tool__figure::after {
+      top: 50%;
+      right: 12px;
+      left: 12px;
+      border-top-width: 1px;
+    }
+
+    .tool__guide {
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      border: 1px dashed var(--charcoal-600);
+      border-radius: 50%;
+    }
+
+    .tool__icon {
+      position: relative;
+      z-index: 1;
+      width: 56px;
+      height: 56px;
+      color: var(--accent);
+    }
+
+    .tool__name {
+      padding: 20px 24px 24px;
+      color: var(--white);
+      font-size: 1.55rem;
+      line-height: 1.1;
+    }
+
+    /* 5. Responsive and preferences
+       ====================================================================== */
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 1rem;
+      }
+
+      .container {
+        padding-top: 4rem;
+      }
+
+      .masthead__title {
+        font-size: 3.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tool {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="masthead">
+      <h1 class="masthead__title">Laboratory</h1>
+      <p class="masthead__subtitle">Small tools for you and I</p>
+    </header>
+
+    <nav class="tools" aria-label="Tools">
+      <a class="tool tool--green" href="retirement-planner/">
+        <span class="tool__figure" aria-hidden="true">
+          <span class="tool__guide"></span>
+          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/>
+          </svg>
+        </span>
+        <span class="tool__name">Retirement planner</span>
+      </a>
+
+      <a class="tool tool--amber" href="loan-calculator/">
+        <span class="tool__figure" aria-hidden="true">
+          <span class="tool__guide"></span>
+          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>
+          </svg>
+        </span>
+        <span class="tool__name">Loan calculator</span>
+      </a>
+
+      <a class="tool tool--blue" href="savings-forecast/">
+        <span class="tool__figure" aria-hidden="true">
+          <span class="tool__guide"></span>
+          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>
+          </svg>
+        </span>
+        <span class="tool__name">Savings forecast</span>
+      </a>
+
+      <a class="tool tool--pink" href="token-decoder/">
+        <span class="tool__figure" aria-hidden="true">
+          <span class="tool__guide"></span>
+          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/><path d="M18 5l2 2"/>
+          </svg>
+        </span>
+        <span class="tool__name">Token decoder</span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
