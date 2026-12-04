@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Decoder</title>
+  <meta name="description" content="See what’s inside a JWT, claim by claim.">
+  <link rel="icon" href="https://www.chrisjhill.co.uk/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond&family=Ubuntu:wght@400;500&display=swap">
+
+  <style>
+    /* ======================================================================
+       Token Decoder
+       1. Tokens  2. Base  3. Layout  4. Components  5. Responsive
+       Class names follow BEM: block__element--modifier.
+       ====================================================================== */
+
+    /* 1. Tokens
+       ====================================================================== */
+
+    :root {
+      color-scheme: light;
+
+      /* Type */
+      --font-sans: Ubuntu, Helvetica, Arial, sans-serif;
+      --font-serif: "EB Garamond", Georgia, serif;
+      --font-mono: Monaco, Courier, monospace;
+
+      /* Palette: one token per colour */
+      --white: #fff;
+      --grey-50: #efefef;
+      --grey-100: #ddd;
+      --grey-200: #ccc;
+      --grey-300: #bbb;
+      --grey-400: #aaa;
+      --grey-500: #999;
+      --grey-600: #888;
+      --grey-700: #777;
+      --grey-800: #555;
+      --grey-900: #333;
+      --grey-950: #222;
+      --charcoal-600: #3a3b40;
+      --charcoal-700: #2a2b2f;
+      --charcoal-800: #1e1f22;
+      --black: #0e0e0e;
+      --blue: #36a2eb;
+      --green: #00bd7e;
+      --pink: #ff6384;
+      --amber: #f0a030;
+
+      /* Shape */
+      --radius-button: 3px;
+      --radius-card: 4px;
+      --radius-control: 10px;
+      --radius-panel: 18px;
+      --shadow-card: 0 1px 3px rgb(0 0 0 / 4%);
+      --shadow-popover: 0 4px 12px rgb(0 0 0 / 18%);
+
+      /* Sizing */
+      --container-width: 1250px;
+      --gutter: 1.5rem;
+      --space-section: 2.5rem;
+
+      /* Motion */
+      --transition-fast: 0.15s ease;
+    }
+
+    /* 2. Base
+       ====================================================================== */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--black);
+    }
+
+    h1,
+    h2,
+    p,
+    dl,
+    dd,
+    pre {
+      margin: 0;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .page {
+      min-height: 100vh;
+      color: var(--grey-900);
+      background: linear-gradient(135deg, var(--grey-50) 0%, var(--white) 100%);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.625rem;
+    }
+
+    /* 3. Layout
+       ====================================================================== */
+
+    .container {
+      max-width: var(--container-width);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .site-header {
+      margin-bottom: var(--space-section);
+      padding: 3rem 1rem 2rem;
+      border-bottom: 1px solid var(--grey-100);
+      text-align: center;
+    }
+
+    .site-header__title {
+      margin-bottom: 0.5rem;
+      color: var(--grey-950);
+      font-family: var(--font-serif);
+      font-size: 4.25rem;
+      font-weight: 400;
+      line-height: 4.875rem;
+    }
+
+    .site-header__subtitle {
+      color: var(--grey-700);
+      font-size: 1rem;
+    }
+
+    .entry {
+      margin-bottom: var(--space-section);
+    }
+
+    /* Overview on the left, payload on the right. */
+    .results {
+      padding: var(--space-section) 0;
+      background: var(--charcoal-700);
+      color: var(--white);
+    }
+
+    .results__grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-section);
+    }
+
+    .results__heading {
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--charcoal-600);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.75rem;
+    }
+
+    /* 4. Components
+       ====================================================================== */
+
+    /* Reveal: collapses its content upwards while fading it out ---------- */
+
+    .reveal {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.4s ease, opacity 0.3s ease, transform 0.4s ease;
+    }
+
+    .reveal--hidden {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .reveal__inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Leaves room for the button's focus ring, which .reveal__inner would otherwise clip. */
+    .new-token {
+      padding-block: 4px;
+      text-align: center;
+    }
+
+    /* Token input -------------------------------------------------------- */
+
+    .token-input {
+      display: block;
+      width: 100%;
+      min-height: 150px;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-control);
+      background: var(--white);
+      color: var(--grey-900);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.4rem;
+      word-break: break-all;
+      resize: vertical;
+      transition: border-color var(--transition-fast);
+    }
+
+    .token-input::placeholder {
+      color: var(--grey-300);
+    }
+
+    .token-input:focus {
+      border-color: var(--grey-400);
+      outline: none;
+    }
+
+    /* Button ------------------------------------------------------------- */
+
+    .button {
+      padding: 0.75rem 1.75rem;
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-button);
+      background: transparent;
+      color: var(--grey-800);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+    }
+
+    .button:hover {
+      border-color: var(--grey-400);
+    }
+
+    /* Notice (error) ----------------------------------------------------- */
+
+    .notice {
+      margin-bottom: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--grey-100);
+      border-left: 3px solid var(--pink);
+      border-radius: var(--radius-card);
+      background: var(--white);
+      box-shadow: var(--shadow-card);
+    }
+
+    .notice__title {
+      margin-bottom: 0.35rem;
+      color: var(--grey-950);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.75rem;
+    }
+
+    .notice__text {
+      color: var(--grey-700);
+      font-size: 0.9rem;
+    }
+
+    .notice__code {
+      padding: 0.05rem 0.35rem;
+      border: 1px solid var(--grey-100);
+      border-radius: var(--radius-button);
+      background: var(--grey-50);
+      color: var(--grey-900);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    /* Overview stats ----------------------------------------------------- */
+
+    .stat {
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--charcoal-600);
+    }
+
+    .stat:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .stat__label {
+      color: var(--grey-600);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .stat__value {
+      color: var(--grey-100);
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+
+    .stat__detail {
+      display: block;
+      color: var(--grey-600);
+      font-size: 0.78rem;
+    }
+
+    /* Badge: --tone is set by each modifier. */
+    .badge {
+      display: inline-block;
+      padding: 0.1rem 0.55rem;
+      border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--tone) 15%, transparent);
+      color: var(--tone);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge--good {
+      --tone: var(--green);
+    }
+
+    .badge--bad {
+      --tone: var(--pink);
+    }
+
+    .badge--warn {
+      --tone: var(--amber);
+    }
+
+    /* Payload JSON ------------------------------------------------------- */
+
+    .json {
+      margin-top: 1rem;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      border: 1px solid var(--charcoal-600);
+      border-left: 3px solid var(--blue);
+      border-radius: var(--radius-panel);
+      background: var(--charcoal-800);
+      color: var(--grey-400);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.45rem;
+    }
+
+    .json__key {
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .json__string {
+      color: var(--green);
+    }
+
+    .json__number {
+      color: var(--blue);
+    }
+
+    .json__literal {
+      color: var(--pink);
+    }
+
+    /* A standard claim with an explanation in a tooltip. */
+    .json__key--claim {
+      border-bottom: 1px dotted var(--grey-600);
+      cursor: help;
+    }
+
+    .json__key--claim:hover,
+    .json__key--claim:focus {
+      border-bottom-color: var(--blue);
+      outline: none;
+      color: var(--blue);
+    }
+
+    /* Tooltip ------------------------------------------------------------ */
+
+    .tooltip {
+      position: fixed;
+      z-index: 10;
+      max-width: 300px;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--grey-100);
+      border-radius: var(--radius-button);
+      background: var(--white);
+      box-shadow: var(--shadow-popover);
+      color: var(--grey-800);
+      font-size: 0.8rem;
+      line-height: 1.25rem;
+      pointer-events: none;
+    }
+
+    .tooltip__name {
+      display: block;
+      margin-bottom: 0.15rem;
+      color: var(--grey-950);
+      font-weight: 500;
+    }
+
+    .tooltip__source {
+      display: block;
+      margin-top: 0.3rem;
+      color: var(--grey-500);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* 5. Responsive and preferences
+       ====================================================================== */
+
+    @media (max-width: 760px) {
+      .results__grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 1rem;
+      }
+
+      .site-header__title {
+        font-size: 3rem;
+        line-height: 3.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal,
+      .token-input,
+      .button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1 class="site-header__title">Token Decoder</h1>
+      <p class="site-header__subtitle">See what’s inside a JWT, claim by claim.</p>
+    </header>
+
+    <main>
+      <div class="container entry">
+        <!-- Shown until a token decodes. -->
+        <div class="reveal" id="entry">
+          <div class="reveal__inner">
+            <div class="notice" id="error" role="alert" hidden>
+              <h2 class="notice__title">Oh dear, this does not appear to be a valid JWT</h2>
+              <p class="notice__text">A JWT has three parts separated by dots (e.g., <code class="notice__code">abc123.def456.ghi789</code>), your JWT appears to be invalid?</p>
+            </div>
+            <textarea class="token-input" id="token" aria-label="Your encoded JWT" spellcheck="false" autocomplete="off"
+              placeholder="Enter your encoded JWT here.&#10;&#10;E.g., eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+          </div>
+        </div>
+
+        <!-- Replaces the input once a token decodes. -->
+        <div class="reveal reveal--hidden" id="again" inert>
+          <div class="reveal__inner">
+            <div class="new-token">
+              <button type="button" class="button" id="new-token">Enter a new JWT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="results" id="results" aria-label="Decoded token" hidden>
+        <div class="container results__grid">
+          <div>
+            <h2 class="results__heading">Token Overview</h2>
+            <dl id="overview"></dl>
+          </div>
+          <div>
+            <h2 class="results__heading">Payload</h2>
+            <pre class="json" id="payload"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="tooltip" id="claim-tooltip" role="tooltip" hidden></div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ====================================================================
+       Standard claims
+       Only claims defined by JWT, OAuth 2.0 and OpenID Connect get a tooltip.
+       ==================================================================== */
+
+    const JWT = 'JWT · RFC 7519';
+    const OAUTH = 'OAuth 2.0 · RFC 8693';
+    const ACCESS_TOKEN = 'OAuth 2.0 access token · RFC 9068';
+    const OIDC = 'OpenID Connect Core';
+
+    /** @type {Record<string, [name: string, description: string, source: string]>} */
+    const CLAIMS = {
+      iss: ['Issuer', 'Who created and signed the token, usually the authorisation server’s URL.', JWT],
+      sub: ['Subject', 'Who the token is about, normally a unique user ID.', JWT],
+      aud: ['Audience', 'Who the token is meant for. An API should reject tokens not addressed to it.', JWT],
+      exp: ['Expiration time', 'When the token stops being valid, in seconds since 1 January 1970.', JWT],
+      nbf: ['Not before', 'The token must not be accepted before this time.', JWT],
+      iat: ['Issued at', 'When the token was created.', JWT],
+      jti: ['JWT ID', 'A unique ID for this token, used to stop it being replayed.', JWT],
+      scope: ['Scope', 'The permissions granted to the token, separated by spaces.', OAUTH],
+      client_id: ['Client ID', 'The application the token was issued to.', OAUTH],
+      act: ['Actor', 'Who is acting on behalf of the subject, in delegation scenarios.', OAUTH],
+      may_act: ['May act', 'Who is allowed to act on behalf of the subject.', OAUTH],
+      roles: ['Roles', 'The roles the user has.', ACCESS_TOKEN],
+      groups: ['Groups', 'The groups the user belongs to.', ACCESS_TOKEN],
+      entitlements: ['Entitlements', 'The entitlements the user holds.', ACCESS_TOKEN],
+      azp: ['Authorised party', 'The client the ID token was issued to, when it differs from the audience.', OIDC],
+      auth_time: ['Authentication time', 'When the user actually signed in.', OIDC],
+      nonce: ['Nonce', 'A value from the client’s request, used to link the token to that request and stop replays.', OIDC],
+      acr: ['Authentication context class', 'How strongly the user was authenticated.', OIDC],
+      amr: ['Authentication methods', 'How the user signed in, for example a password or one-time code.', OIDC],
+      at_hash: ['Access token hash', 'A hash used to check the access token belongs with this ID token.', OIDC],
+      c_hash: ['Code hash', 'A hash used to check the authorisation code belongs with this ID token.', OIDC],
+      sid: ['Session ID', 'The user’s session at the identity provider.', OIDC],
+      name: ['Name', 'The user’s full name.', OIDC],
+      given_name: ['Given name', 'The user’s first name.', OIDC],
+      family_name: ['Family name', 'The user’s surname.', OIDC],
+      middle_name: ['Middle name', 'The user’s middle name.', OIDC],
+      nickname: ['Nickname', 'A casual name for the user.', OIDC],
+      preferred_username: ['Preferred username', 'The name the user likes to be known by. Not guaranteed to be unique.', OIDC],
+      profile: ['Profile', 'The URL of the user’s profile page.', OIDC],
+      picture: ['Picture', 'The URL of the user’s profile picture.', OIDC],
+      website: ['Website', 'The user’s website or blog.', OIDC],
+      email: ['Email', 'The user’s email address.', OIDC],
+      email_verified: ['Email verified', 'Whether the user’s email address has been verified.', OIDC],
+      gender: ['Gender', 'The user’s gender.', OIDC],
+      birthdate: ['Birthdate', 'The user’s date of birth.', OIDC],
+      zoneinfo: ['Time zone', 'The user’s time zone, such as Europe/London.', OIDC],
+      locale: ['Locale', 'The user’s language and region, such as en-GB.', OIDC],
+      phone_number: ['Phone number', 'The user’s phone number.', OIDC],
+      phone_number_verified: ['Phone number verified', 'Whether the user’s phone number has been verified.', OIDC],
+      address: ['Address', 'The user’s postal address.', OIDC],
+      updated_at: ['Updated at', 'When the user’s details were last changed.', OIDC],
+    };
+
+    /* ====================================================================
+       Decoding
+       ==================================================================== */
+
+    /** Decodes one base64url segment of a JWT to text. Throws if it isn't valid. */
+    function decodeSegment(segment) {
+      const base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+      const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='));
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    }
+
+    /** Parses a segment that must hold a JSON object. Throws if it doesn't. */
+    function decodeJsonObject(segment) {
+      const value = JSON.parse(decodeSegment(segment));
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+        throw new TypeError('Expected a JSON object.');
+      }
+      return value;
+    }
+
+    /**
+     * Reads a JWT, allowing a leading "Bearer " and stray whitespace from copying.
+     * @returns {{ header: object, payload: object, signature: string } | null}
+     */
+    function decodeJwt(text) {
+      const parts = text.replace(/^\s*bearer\s+/i, '').replace(/\s+/g, '').split('.');
+      if (parts.length !== 3) return null;
+      try {
+        return {
+          header: decodeJsonObject(parts[0]),
+          payload: decodeJsonObject(parts[1]),
+          signature: parts[2],
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    /* ====================================================================
+       Times and status
+       ==================================================================== */
+
+    const relativeFormat = new Intl.RelativeTimeFormat('en-GB', { numeric: 'always' });
+    const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    const UNITS = [
+      ['day', 86400],
+      ['hour', 3600],
+      ['minute', 60],
+      ['second', 1],
+    ];
+
+    /** "in 47 minutes", "13 minutes ago". */
+    function relativeTime(seconds, now) {
+      const diff = seconds - now;
+      const [unit, size] = UNITS.find(([, unitSeconds]) => Math.abs(diff) >= unitSeconds) ?? UNITS.at(-1);
+      return relativeFormat.format(Math.round(diff / size), unit);
+    }
+
+    /** "4 Dec 2026, 14:05" in the viewer's own format. */
+    const absoluteTime = (seconds) => dateFormat.format(new Date(seconds * 1000));
+
+    const isTime = (value) => typeof value === 'number' && Number.isFinite(value);
+
+    /**
+     * Whether the token can be trusted on its face. The signature itself isn't verified.
+     * @returns {{ label: string, tone: 'good'|'bad'|'warn', detail: string }}
+     */
+    function tokenStatus({ header, payload, signature }, now) {
+      if (header.alg === 'none' || signature === '') {
+        return { label: 'Unsigned', tone: 'bad', detail: 'Anyone could have written this' };
+      }
+      if (isTime(payload.exp) && payload.exp < now) {
+        return { label: 'Expired', tone: 'bad', detail: `Expired ${relativeTime(payload.exp, now)}` };
+      }
+      if (isTime(payload.nbf) && payload.nbf > now) {
+        return { label: 'Not yet valid', tone: 'warn', detail: `Valid ${relativeTime(payload.nbf, now)}` };
+      }
+      if (isTime(payload.exp)) {
+        return { label: 'Currently valid', tone: 'good', detail: '' };
+      }
+      return { label: 'No expiry', tone: 'warn', detail: 'No exp claim' };
+    }
+
+    /* ====================================================================
+       Rendering. Built with DOM nodes and textContent, so nothing in a
+       token can ever be treated as HTML.
+       ==================================================================== */
+
+    /** Creates an element with a class and optional text. */
+    function element(tag, className, text = '') {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.textContent = text;
+      return node;
+    }
+
+    /** One line of the overview: a label, a value and an optional detail beneath. */
+    function overviewItem(label, value, detail = '') {
+      const item = element('div', 'stat');
+      const description = element('dd', 'stat__value');
+      description.append(value);
+      if (detail) description.append(element('span', 'stat__detail', detail));
+      item.append(element('dt', 'stat__label', label), description);
+      return item;
+    }
+
+    function renderOverview(token, now) {
+      const { payload } = token;
+      const status = tokenStatus(token, now);
+      const items = [
+        overviewItem('Status', element('span', `badge badge--${status.tone}`, status.label), status.detail),
+      ];
+
+      if (typeof payload.iss === 'string') items.push(overviewItem('Issuer', payload.iss));
+      if (typeof payload.sub === 'string') items.push(overviewItem('Subject', payload.sub));
+      if (isTime(payload.iat)) {
+        items.push(overviewItem('Issued', relativeTime(payload.iat, now), absoluteTime(payload.iat)));
+      }
+      if (isTime(payload.exp)) {
+        items.push(overviewItem('Expires', relativeTime(payload.exp, now), absoluteTime(payload.exp)));
+      }
+      return items;
+    }
+
+    /** An object key. Top-level standard claims are focusable and explained in a tooltip. */
+    function jsonKey(key, isTopLevel) {
+      const node = element('span', 'json__key', JSON.stringify(key));
+      if (isTopLevel && Object.hasOwn(CLAIMS, key)) {
+        node.classList.add('json__key--claim');
+        node.dataset.claim = key;
+        node.tabIndex = 0;
+      }
+      return node;
+    }
+
+    /** Syntax-highlighted JSON, laid out exactly as JSON.stringify(value, null, 2). */
+    function renderJson(value, indent = 0) {
+      const fragment = document.createDocumentFragment();
+
+      if (value === null || typeof value !== 'object') {
+        const kind = typeof value === 'string' ? 'string' : typeof value === 'number' ? 'number' : 'literal';
+        fragment.append(element('span', `json__${kind}`, JSON.stringify(value)));
+        return fragment;
+      }
+
+      const isArray = Array.isArray(value);
+      const entries = Object.entries(value);
+      const [open, close] = isArray ? ['[', ']'] : ['{', '}'];
+      if (entries.length === 0) {
+        fragment.append(open + close);
+        return fragment;
+      }
+
+      const padding = ' '.repeat(indent + 2);
+      fragment.append(`${open}\n`);
+      entries.forEach(([key, item], index) => {
+        fragment.append(padding);
+        if (!isArray) fragment.append(jsonKey(key, indent === 0), ': ');
+        fragment.append(renderJson(item, indent + 2), index < entries.length - 1 ? ',\n' : '\n');
+      });
+      fragment.append(' '.repeat(indent) + close);
+      return fragment;
+    }
+
+    /* ====================================================================
+       Page
+       ==================================================================== */
+
+    const input = document.getElementById('token');
+    const entry = document.getElementById('entry');
+    const again = document.getElementById('again');
+    const newTokenButton = document.getElementById('new-token');
+    const error = document.getElementById('error');
+    const results = document.getElementById('results');
+    const overview = document.getElementById('overview');
+    const payloadView = document.getElementById('payload');
+    const tooltip = document.getElementById('claim-tooltip');
+
+    /** Swaps between the token input and the "Enter a new JWT" button. */
+    function showInput(visible) {
+      entry.classList.toggle('reveal--hidden', !visible);
+      again.classList.toggle('reveal--hidden', visible);
+      entry.inert = !visible;
+      again.inert = visible;
+      (visible ? input : newTokenButton).focus({ preventScroll: true });
+    }
+
+    function update() {
+      hideTooltip();
+      const text = input.value.trim();
+      const token = text ? decodeJwt(text) : null;
+
+      error.hidden = !text || Boolean(token);
+      results.hidden = !token;
+      if (!token) return;
+
+      const now = Date.now() / 1000;
+      overview.replaceChildren(...renderOverview(token, now));
+      payloadView.replaceChildren(renderJson(token.payload));
+      showInput(false);
+    }
+
+    /* Tooltip ------------------------------------------------------------ */
+
+    /** The claim whose tooltip is showing. */
+    let tooltipTarget = null;
+
+    function showTooltip(target) {
+      const [name, description, source] = CLAIMS[target.dataset.claim];
+      tooltip.replaceChildren(
+        element('strong', 'tooltip__name', name),
+        description,
+        element('span', 'tooltip__source', source),
+      );
+      tooltip.hidden = false;
+      target.setAttribute('aria-describedby', tooltip.id);
+      tooltipTarget = target;
+
+      // Above the claim if there's room, otherwise below. Always inside the window.
+      const gap = 8;
+      const anchor = target.getBoundingClientRect();
+      const box = tooltip.getBoundingClientRect();
+      const top = anchor.top - box.height - gap;
+      tooltip.style.left = `${Math.min(Math.max(gap, anchor.left), window.innerWidth - box.width - gap)}px`;
+      tooltip.style.top = `${top < gap ? anchor.bottom + gap : top}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.hidden = true;
+      tooltipTarget?.removeAttribute('aria-describedby');
+      tooltipTarget = null;
+    }
+
+    const claimFrom = (event) => event.target.closest('.json__key--claim');
+
+    /* Events ------------------------------------------------------------- */
+
+    input.addEventListener('input', update);
+
+    newTokenButton.addEventListener('click', () => {
+      input.value = '';
+      update();
+      showInput(true);
+    });
+
+    payloadView.addEventListener('mouseover', (event) => {
+      const claim = claimFrom(event);
+      if (claim) showTooltip(claim);
+    });
+    payloadView.addEventListener('focusin', (event) => {
+      const claim = claimFrom(event);
+      if (claim) showTooltip(claim);
+    });
+    payloadView.addEventListener('mouseout', (event) => {
+      if (claimFrom(event)) hideTooltip();
+    });
+    payloadView.addEventListener('focusout', hideTooltip);
+    window.addEventListener('scroll', hideTooltip, { passive: true });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') hideTooltip();
+    });
+  })();
+  </script>
+</body>
+</html>
