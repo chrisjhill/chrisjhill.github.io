@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savings Forecast</title>
+  <meta name="description" content="See how a starting amount grows over time, with regular contributions.">
+  <link rel="icon" href="https://www.chrisjhill.co.uk/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&family=Ubuntu:wght@400;500&display=swap">
+  <style>
+    /* ==========================================================================
+       Savings Forecast
+       1. Tokens  2. Base  3. Layout  4. Components  5. Utilities  6. Responsive
+       Class names follow BEM: block__element--modifier.
+       ========================================================================== */
+
+    /* 1. Tokens
+       ========================================================================== */
+
+    :root {
+      color-scheme: light;
+
+      /* Type */
+      --font-sans: Ubuntu, Helvetica, Arial, sans-serif;
+      --font-serif: "EB Garamond", Georgia, serif;
+
+      /* Page */
+      --colour-backdrop: #0e0e0e;
+
+      /* Text */
+      --colour-text: #333;
+      --colour-heading: #222;
+      --colour-text-secondary: #555;
+      --colour-text-muted: #777;
+      --colour-text-subtle: #888;
+      --colour-text-faint: #999;
+
+      /* Surfaces and lines */
+      --colour-surface: #fff;
+      --colour-surface-muted: #efefef;
+      --colour-surface-subtle: #fafafa;
+      --colour-border: #ddd;
+      --colour-divider: #eee;
+      --colour-row-divider: #f0f0f0;
+
+      /* Controls */
+      --colour-control-border: #ccc;
+      --colour-control-border-active: #aaa;
+      --colour-control-placeholder: #bbb;
+      --colour-control-ring: #2a2b2f0a;
+
+      /* States */
+      --colour-danger: #ff6384;
+      --colour-focus: #36a2eb;
+
+      /* Dark chart band */
+      --colour-band: #2a2b2f;
+      --colour-band-inset: #1e1f22;
+      --colour-band-border: #3a3b40;
+      --colour-band-text: #ddd;
+
+      /* Chart (read by the chart script) */
+      --colour-chart-grid: #2e3034;
+
+      /* Shape */
+      --radius-button: 3px;
+      --radius-card: 4px;
+      --radius-control: 10px;
+      --radius-panel: 18px;
+      --shadow-card: 0 1px 3px #0000000a;
+
+      /* Sizing */
+      --control-height: 2.6rem;
+      --container-width: 1250px;
+      --gutter: 1.5rem;
+      --space-section: 2.5rem;
+
+      /* Motion */
+      --transition-fast: 0.15s ease;
+    }
+
+    /* 2. Base
+       ========================================================================== */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--colour-backdrop);
+    }
+
+    h1,
+    h2,
+    p,
+    dl,
+    dd {
+      margin: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :where(button):focus-visible {
+      outline: 2px solid var(--colour-focus);
+      outline-offset: 2px;
+    }
+
+    .page {
+      min-height: 100vh;
+      color: var(--colour-text);
+      background: linear-gradient(135deg, var(--colour-surface-muted) 0%, var(--colour-surface) 100%);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.625rem;
+    }
+
+    /* 3. Layout
+       ========================================================================== */
+
+    .container {
+      max-width: var(--container-width);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .site-header {
+      margin-bottom: var(--space-section);
+      padding: 3rem 1rem 2rem;
+      border-bottom: 1px solid var(--colour-border);
+      text-align: center;
+    }
+
+    .site-header__title {
+      margin-bottom: 0.5rem;
+      color: var(--colour-heading);
+      font-family: var(--font-serif);
+      font-size: 4.25rem;
+      font-weight: 400;
+      line-height: 4.875rem;
+    }
+
+    .site-header__subtitle {
+      color: var(--colour-text-muted);
+      font-size: 1rem;
+    }
+
+    .chart-band {
+      margin-bottom: var(--space-section);
+      padding: var(--space-section) 0 calc(var(--space-section) / 2);
+      background: var(--colour-band);
+    }
+
+    .add-scenario {
+      padding-bottom: 3rem;
+      text-align: center;
+    }
+
+    /* 4. Components
+       ========================================================================== */
+
+    /* Fields ------------------------------------------------------------------ */
+
+    .field__label {
+      display: block;
+      margin-bottom: 0.3rem;
+      color: var(--colour-text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .field__controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .field__unit {
+      margin-right: 0.25rem;
+      color: var(--colour-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Inputs ------------------------------------------------------------------ */
+
+    .input,
+    .select {
+      height: var(--control-height);
+      border: 1px solid var(--colour-control-border);
+      border-radius: var(--radius-control);
+      background-color: var(--colour-surface);
+      color: var(--colour-text);
+      font-size: 0.95rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .input {
+      padding: 0 0.8rem;
+    }
+
+    .input::placeholder {
+      color: var(--colour-control-placeholder);
+    }
+
+    .input:focus,
+    .select:focus {
+      border-color: var(--colour-control-border-active);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--colour-control-ring);
+    }
+
+    .input--name {
+      width: 11rem;
+    }
+
+    .input--money {
+      width: 7.5rem;
+      padding-left: 1.6rem;
+    }
+
+    .input--rate {
+      width: 2.75rem;
+      padding-inline: 0.45rem;
+      text-align: center;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .input--rate::-webkit-inner-spin-button,
+    .input--rate::-webkit-outer-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+
+    .input--period {
+      width: 3rem;
+      text-align: center;
+    }
+
+    /* A currency symbol shown inside an input. */
+    .affix {
+      position: relative;
+      display: inline-block;
+    }
+
+    .affix__symbol {
+      position: absolute;
+      top: 50%;
+      left: 0.8rem;
+      color: var(--colour-text-faint);
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .select {
+      padding: 0 2.2rem 0 0.8rem;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23777' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-position: right 0.85rem center;
+      background-repeat: no-repeat;
+      background-size: 10px 6px;
+    }
+
+    /* Buttons ----------------------------------------------------------------- */
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--colour-control-border);
+      border-radius: var(--radius-button);
+      background: transparent;
+      color: var(--colour-text-secondary);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .button:hover {
+      border-color: var(--colour-control-border-active);
+    }
+
+    .button--danger:hover {
+      border-color: var(--colour-danger);
+      color: var(--colour-danger);
+    }
+
+    /* Notice (errors) --------------------------------------------------------- */
+
+    .notice {
+      margin-top: 1.25rem;
+      padding: 1rem 1.5rem;
+      border: 1px solid var(--colour-border);
+      border-left: 3px solid var(--colour-danger);
+      border-radius: var(--radius-card);
+      background: var(--colour-surface);
+      box-shadow: var(--shadow-card);
+      color: var(--colour-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Chart ------------------------------------------------------------------- */
+
+    .chart-panel {
+      position: relative;
+      height: 400px;
+      padding: 1.25rem;
+      border: 1px solid var(--colour-band-border);
+      border-radius: var(--radius-panel);
+      background: var(--colour-band-inset);
+    }
+
+    /* --legend-offset is set by the chart script to line up with the y axis. */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      margin-top: 1rem;
+      padding-inline-start: var(--legend-offset, 0px);
+    }
+
+    .legend__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--colour-band-text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .legend__item:hover {
+      color: var(--colour-surface);
+    }
+
+    .legend__item[aria-pressed="false"] {
+      color: var(--colour-text-muted);
+      text-decoration: line-through;
+    }
+
+    .legend__swatch {
+      flex: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--swatch-colour);
+    }
+
+    .legend__swatch--dashed {
+      width: 18px;
+      height: 0;
+      border-top: 2px dashed var(--swatch-colour);
+      border-radius: 0;
+      background: none;
+    }
+
+    .legend__item[aria-pressed="false"] .legend__swatch {
+      opacity: 0.4;
+    }
+
+    /* Scenario (form + breakdown) --------------------------------------------- */
+
+    .scenario {
+      margin-bottom: var(--space-section);
+      padding-bottom: var(--space-section);
+      border-bottom: 1px solid var(--colour-border);
+    }
+
+    .scenario-form__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 1.25rem;
+    }
+
+    .scenario-form__actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .scenario-form__actions .button {
+      height: var(--control-height);
+      padding-block: 0;
+    }
+
+    /* Breakdown card ---------------------------------------------------------- */
+
+    .breakdown {
+      margin-top: 1.5rem;
+      overflow: hidden;
+      border: 1px solid var(--colour-border);
+      border-left: 3px solid var(--scenario-colour, var(--colour-focus));
+      border-radius: var(--radius-card);
+      background: var(--colour-surface);
+      box-shadow: var(--shadow-card);
+    }
+
+    .breakdown__header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem 1rem;
+      border-bottom: 1px solid var(--colour-divider);
+    }
+
+    .breakdown__title {
+      margin-bottom: 0.2rem;
+      color: var(--colour-heading);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.75rem;
+    }
+
+    .breakdown__summary {
+      color: var(--colour-text-muted);
+      font-size: 0.85rem;
+    }
+
+    .breakdown__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .breakdown__stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2.5rem;
+      padding: 1rem 1.5rem;
+    }
+
+    .breakdown[data-expanded="true"] .breakdown__stats {
+      border-bottom: 1px solid var(--colour-divider);
+    }
+
+    .breakdown__table {
+      overflow-x: auto;
+    }
+
+    .breakdown[data-view="yearly"] .table__row--month {
+      display: none;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .stat__label {
+      color: var(--colour-text-faint);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .stat__value {
+      color: var(--colour-text);
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    /* Table ------------------------------------------------------------------- */
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table th,
+    .table td {
+      padding: 0.55rem 1.5rem;
+      border-bottom: 1px solid var(--colour-row-divider);
+      color: var(--colour-text-secondary);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .table th:first-child {
+      text-align: left;
+    }
+
+    .table thead th {
+      padding-block: 0.6rem;
+      border-bottom-color: var(--colour-border);
+      background: var(--colour-surface-muted);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .table__row--year > * {
+      color: var(--colour-text);
+    }
+
+    .table__row--year > th {
+      font-weight: 500;
+    }
+
+    .table__row--month > * {
+      padding-block: 0.35rem;
+      background: var(--colour-surface-subtle);
+      color: var(--colour-text-subtle);
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+
+    .table__row--month > th {
+      padding-left: 2.5rem;
+    }
+
+    .table tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    /* 5. Utilities
+       ========================================================================== */
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* 6. Responsive and preferences
+       ========================================================================== */
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 1rem;
+      }
+
+      .site-header__title {
+        font-size: 3rem;
+        line-height: 3.5rem;
+      }
+
+      .chart-panel {
+        height: 300px;
+        padding: 0.75rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <!-- Chart.js, pinned and integrity-checked. Deferred, so it has run before DOMContentLoaded. -->
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
+    integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG"
+    crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1 class="site-header__title">Savings Forecast</h1>
+      <p class="site-header__subtitle">See how a starting amount grows over time, with regular contributions.</p>
+    </header>
+
+    <main>
+      <section class="chart-band" id="chart-band" aria-label="Forecast chart" hidden>
+        <div class="container">
+          <div class="chart-panel" id="chart-panel">
+            <canvas id="chart" role="img" aria-label="Line chart of each scenario’s balance over time. The same figures are in each scenario’s breakdown table."></canvas>
+          </div>
+          <div class="legend" id="chart-legend" role="group" aria-label="Show or hide chart lines"></div>
+          <p class="notice" id="chart-error" hidden>The chart couldn’t load. Check your connection and refresh the page.</p>
+        </div>
+      </section>
+
+      <div class="container">
+        <div id="scenarios"></div>
+
+        <div class="add-scenario" id="add-scenario-row" hidden>
+          <button type="button" class="button" id="add-scenario">Add new scenario</button>
+        </div>
+
+        <noscript>
+          <p class="notice">This forecast needs JavaScript. Please turn it on and refresh the page.</p>
+        </noscript>
+      </div>
+    </main>
+  </div>
+
+  <!-- One scenario: its form, then its breakdown card once submitted. -->
+  <template id="scenario-template">
+    <section class="scenario">
+      <form novalidate>
+        <div class="scenario-form__row">
+          <div>
+            <label class="field__label" data-for="name">Scenario name</label>
+            <input class="input input--name" data-field="name" data-id="name" type="text" maxlength="60" autocomplete="off">
+          </div>
+
+          <div>
+            <label class="field__label" data-for="initial">Initial</label>
+            <span class="affix">
+              <span class="affix__symbol" aria-hidden="true">£</span>
+              <input class="input input--money" data-field="initial" data-id="initial" type="text" inputmode="decimal" autocomplete="off">
+            </span>
+          </div>
+
+          <div role="group" data-labelledby="rate-label">
+            <span class="field__label" data-id="rate-label">Growth rate</span>
+            <div class="field__controls">
+              <input class="input input--rate" data-field="rate" type="number" step="any" inputmode="decimal" aria-label="Growth rate percentage">
+              <select class="select" data-field="ratePeriod" aria-label="Growth rate period">
+                <option value="year">% per year</option>
+                <option value="month">% per month</option>
+              </select>
+            </div>
+          </div>
+
+          <div role="group" data-labelledby="period-label">
+            <span class="field__label" data-id="period-label">Time period</span>
+            <div class="field__controls">
+              <input class="input input--period" data-field="years" data-id="years" type="text" inputmode="numeric" autocomplete="off" aria-label="Years">
+              <label class="field__unit" data-for="years">yr</label>
+              <input class="input input--period" data-field="months" data-id="months" type="text" inputmode="numeric" autocomplete="off" aria-label="Months">
+              <label class="field__unit" data-for="months">mo</label>
+            </div>
+          </div>
+
+          <div role="group" data-labelledby="contribution-label">
+            <span class="field__label" data-id="contribution-label">Contribution</span>
+            <div class="field__controls">
+              <span class="affix">
+                <span class="affix__symbol" aria-hidden="true">£</span>
+                <input class="input input--money" data-field="contribution" type="text" inputmode="decimal" autocomplete="off" aria-label="Contribution amount">
+              </span>
+              <select class="select" data-field="contributionEvery" aria-label="Contribution frequency"></select>
+            </div>
+          </div>
+
+          <div class="scenario-form__actions">
+            <button type="submit" class="button">Go</button>
+            <button type="button" class="button" data-action="cancel" hidden>Cancel</button>
+          </div>
+        </div>
+
+        <p class="notice" data-slot="error" role="alert" hidden></p>
+      </form>
+    </section>
+  </template>
+
+  <!-- A scenario's results. Starts collapsed: header and headline figures only. -->
+  <template id="breakdown-template">
+    <article class="breakdown" data-expanded="false" data-view="yearly">
+      <header class="breakdown__header">
+        <div>
+          <h2 class="breakdown__title" data-slot="name"></h2>
+          <p class="breakdown__summary" data-slot="summary"></p>
+        </div>
+        <div class="breakdown__actions">
+          <button type="button" class="button" data-action="expand" data-controls="table" aria-expanded="false">Show breakdown</button>
+          <button type="button" class="button" data-action="monthly" hidden>Show monthly</button>
+          <button type="button" class="button button--danger" data-action="remove">Remove</button>
+        </div>
+      </header>
+
+      <dl class="breakdown__stats">
+        <div class="stat">
+          <dt class="stat__label">Final balance</dt>
+          <dd class="stat__value" data-slot="finalBalance"></dd>
+        </div>
+        <div class="stat">
+          <dt class="stat__label">Total contributed</dt>
+          <dd class="stat__value" data-slot="totalContributed"></dd>
+        </div>
+        <div class="stat">
+          <dt class="stat__label">Total growth</dt>
+          <dd class="stat__value" data-slot="totalGrowth"></dd>
+        </div>
+        <div class="stat">
+          <dt class="stat__label">Last growth</dt>
+          <dd class="stat__value" data-slot="lastGrowth"></dd>
+        </div>
+        <div class="stat">
+          <dt class="stat__label">Time to double</dt>
+          <dd class="stat__value" data-slot="timeToDouble"></dd>
+        </div>
+      </dl>
+
+      <div class="breakdown__table" data-slot="table" data-id="table" hidden>
+        <table class="table">
+          <caption class="visually-hidden" data-slot="caption"></caption>
+          <thead>
+            <tr>
+              <th scope="col">Period</th>
+              <th scope="col">Contributions</th>
+              <th scope="col">Growth</th>
+              <th scope="col">Balance</th>
+            </tr>
+          </thead>
+          <tbody data-slot="rows"></tbody>
+        </table>
+      </div>
+    </article>
+  </template>
+  <script>
+  (() => {
+    'use strict';
+
+    /* ==========================================================================
+       Settings
+       ========================================================================== */
+
+    /**
+     * Shared settings. Everything here is frozen so nothing can change it at runtime.
+     */
+
+    /** How often a contribution can be paid, in months. */
+    const FREQUENCIES = Object.freeze([
+      Object.freeze({ months: 1, label: 'Per month', adverb: 'monthly' }),
+      Object.freeze({ months: 3, label: 'Per quarter', adverb: 'quarterly' }),
+      Object.freeze({ months: 6, label: 'Every 6 months', adverb: 'every 6 months' }),
+      Object.freeze({ months: 12, label: 'Per year', adverb: 'yearly' }),
+    ]);
+
+    /** Values a new scenario form starts with, as the text shown in each field. */
+    const DEFAULT_INPUTS = Object.freeze({
+      name: '',
+      initial: '10,000',
+      rate: '5',
+      ratePeriod: 'year',
+      years: '5',
+      months: '0',
+      contribution: '200',
+      contributionEvery: '1',
+    });
+
+    /** The longest forecast allowed: 100 years. */
+    const MAX_MONTHS = 1200;
+
+    /** Whether the person has asked their system for less motion. */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    /** Scenario line colours, used in order before generated colours take over. */
+    const PALETTE = Object.freeze([
+      '#36a2eb',
+      '#ff6384',
+      '#00bd7e',
+      '#f0a030',
+      '#9966ff',
+      '#4bc0c0',
+      '#c9cbcf',
+    ]);
+
+    /* ==========================================================================
+       Forecast maths
+       ========================================================================== */
+
+    /**
+     * The forecast maths. Pure functions with no DOM access.
+     *
+     * Conventions:
+     * - A yearly rate is a nominal rate paid monthly, so the monthly rate is the yearly rate ÷ 12.
+     * - Each month, growth is added on the opening balance, then any contribution due that month.
+     * - A contribution paid every N months lands at the end of months N, 2N, 3N and so on.
+     */
+
+    /**
+     * @typedef {object} Contribution
+     * @property {number} amount       Amount paid each time, in pounds.
+     * @property {number} everyMonths  Months between payments (1, 3, 6 or 12).
+     */
+
+    /**
+     * @typedef {object} MonthRow
+     * @property {number} month         1-based month number.
+     * @property {number} contribution  Paid in this month.
+     * @property {number} growth        Growth added this month.
+     * @property {number} balance       Closing balance.
+     */
+
+    /**
+     * Converts an entered growth rate to a monthly rate.
+     * @param {number} ratePercent  For example 5 for 5%.
+     * @param {'year'|'month'} period
+     * @returns {number} For example 0.0041667 for 5% a year.
+     */
+    function toMonthlyRate(ratePercent, period) {
+      if (period === 'year') return ratePercent / 100 / 12;
+      if (period === 'month') return ratePercent / 100;
+      throw new RangeError(`Unknown rate period: ${period}`);
+    }
+
+    /**
+     * Projects a balance month by month.
+     * @param {object} options
+     * @param {number} options.initial
+     * @param {number} options.monthlyRate
+     * @param {number} options.months
+     * @param {Contribution|null} [options.contribution]
+     * @returns {MonthRow[]}
+     */
+    function project({ initial, monthlyRate, months, contribution = null }) {
+      const rows = [];
+      let balance = initial;
+
+      for (let month = 1; month <= months; month += 1) {
+        const growth = balance * monthlyRate;
+        const paid = contribution && month % contribution.everyMonths === 0 ? contribution.amount : 0;
+        balance += growth + paid;
+        rows.push({ month, contribution: paid, growth, balance });
+      }
+
+      return rows;
+    }
+
+    /**
+     * Headline figures for a projection.
+     * @param {MonthRow[]} rows  At least one month.
+     */
+    function summarise(rows) {
+      let totalContributed = 0;
+      let totalGrowth = 0;
+
+      for (const row of rows) {
+        totalContributed += row.contribution;
+        totalGrowth += row.growth;
+      }
+
+      const last = rows.at(-1);
+      return {
+        finalBalance: last.balance,
+        totalContributed,
+        totalGrowth,
+        lastGrowth: last.growth,
+      };
+    }
+
+    /**
+     * Groups monthly rows into years of 12 months. The last year can be shorter.
+     * @param {MonthRow[]} rows
+     */
+    function groupByYear(rows) {
+      const years = [];
+
+      for (let start = 0; start < rows.length; start += 12) {
+        const months = rows.slice(start, start + 12);
+        years.push({
+          year: start / 12 + 1,
+          contribution: months.reduce((sum, row) => sum + row.contribution, 0),
+          growth: months.reduce((sum, row) => sum + row.growth, 0),
+          balance: months.at(-1).balance,
+          months,
+        });
+      }
+
+      return years;
+    }
+
+    /**
+     * Months for growth alone to double an amount, rounded up to a whole month.
+     * Contributions are not included.
+     * @param {number} monthlyRate
+     * @returns {number|null} null when the rate never doubles money (zero or negative).
+     */
+    function timeToDouble(monthlyRate) {
+      if (!(monthlyRate > 0)) return null;
+      // The small tolerance stops floating-point noise from rounding an exact result up a month.
+      return Math.ceil(Math.log(2) / Math.log1p(monthlyRate) - 1e-9);
+    }
+
+    /**
+     * The balance at each point on the chart: the initial amount, then each month's closing balance.
+     * @param {number} initial
+     * @param {MonthRow[]} rows
+     * @returns {number[]}
+     */
+    function balanceSeries(initial, rows) {
+      return [initial, ...rows.map((row) => row.balance)];
+    }
+
+    /**
+     * Adds several balance series together. A shorter series keeps its final
+     * balance for the rest of the timeline rather than dropping out.
+     * @param {number[][]} seriesList
+     * @returns {number[]}
+     */
+    function combineBalances(seriesList) {
+      const length = Math.max(...seriesList.map((series) => series.length));
+
+      return Array.from({ length }, (_, index) =>
+        seriesList.reduce((sum, series) => sum + series[Math.min(index, series.length - 1)], 0),
+      );
+    }
+
+    /* ==========================================================================
+       Formatting and parsing
+       ========================================================================== */
+
+    /**
+     * Formatting and parsing for money, durations and dates. Pure functions.
+     */
+
+    const LOCALE = 'en-GB';
+    const CURRENCY = 'GBP';
+
+    const wholePounds = new Intl.NumberFormat(LOCALE, {
+      style: 'currency',
+      currency: CURRENCY,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    });
+    const exactPounds = new Intl.NumberFormat(LOCALE, {
+      style: 'currency',
+      currency: CURRENCY,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const plainNumber = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 });
+    const monthYear = new Intl.DateTimeFormat(LOCALE, { month: 'short', year: 'numeric' });
+
+    /** Avoids showing "-£0" for tiny negative amounts. */
+    const tidy = (amount, decimals) => (Number(amount.toFixed(decimals)) === 0 ? 0 : amount);
+
+    /** £1,235 — whole pounds. */
+    const formatMoney = (amount) => wholePounds.format(tidy(amount, 0));
+
+    /** £1,234.57 — pounds and pence. */
+    const formatMoneyExact = (amount) => exactPounds.format(tidy(amount, 2));
+
+    /** Whole pounds when there are no pence, otherwise pounds and pence. */
+    const formatMoneyAuto = (amount) =>
+      Number.isInteger(amount) ? formatMoney(amount) : formatMoneyExact(amount);
+
+    /** "Dec 2026" */
+    const formatMonthYear = (date) => monthYear.format(date);
+
+    /** The first of the month, `months` after `date`. */
+    const addMonths = (date, months) => new Date(date.getFullYear(), date.getMonth() + months, 1);
+
+    const plural = (count, unit) => `${count} ${unit}${count === 1 ? '' : 's'}`;
+
+    /**
+     * "5 years", "1 year 3 months", "7 months".
+     * @param {number} totalMonths
+     */
+    function formatDuration(totalMonths) {
+      const years = Math.floor(totalMonths / 12);
+      const months = totalMonths % 12;
+      const parts = [];
+
+      if (years > 0) parts.push(plural(years, 'year'));
+      if (months > 0 || years === 0) parts.push(plural(months, 'month'));
+
+      return parts.join(' ');
+    }
+
+    /**
+     * Reads an amount typed into a money field, ignoring thousands commas.
+     * @param {string} text
+     * @returns {number} NaN when the text isn't a positive amount.
+     */
+    function parseMoney(text) {
+      const normalised = String(text).replace(/,/g, '').trim();
+      if (!/^(\d+\.?\d*|\.\d+)$/.test(normalised)) return Number.NaN;
+      return Number(normalised);
+    }
+
+    /**
+     * Tidies a money field as the user types: digits only, thousands commas,
+     * at most two decimal places. Also works out where the cursor should end up,
+     * so it stays next to the same digit when commas appear or disappear.
+     * @param {string} raw     Current field value.
+     * @param {number} caret   Cursor position in `raw`.
+     * @returns {{ value: string, caret: number }}
+     */
+    function formatMoneyInput(raw, caret) {
+      const significantBeforeCaret = raw.slice(0, caret).replace(/[^\d.]/g, '').length;
+
+      let clean = raw.replace(/[^\d.]/g, '');
+      const dot = clean.indexOf('.');
+      if (dot !== -1) {
+        clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+      }
+
+      const [whole, fraction] = clean.split('.');
+      const grouped = whole.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      const value = fraction === undefined ? grouped : `${grouped}.${fraction}`;
+
+      let position = 0;
+      let seen = 0;
+      while (position < value.length && seen < significantBeforeCaret) {
+        if (value[position] !== ',') seen += 1;
+        position += 1;
+      }
+
+      return { value, caret: position };
+    }
+
+    /**
+     * One-line description of a scenario's inputs, for example
+     * "£10,000 start · 5% per year · 5 years · £200 monthly".
+     * @param {ScenarioValues} values
+     */
+    function describeScenario(values) {
+      const frequency = values.contribution
+        ? FREQUENCIES.find((option) => option.months === values.contribution.everyMonths)
+        : null;
+      const contribution = frequency
+        ? `${formatMoneyAuto(values.contribution.amount)} ${frequency.adverb}`
+        : 'no contributions';
+
+      return [
+        `${formatMoneyAuto(values.initial)} start`,
+        `${plainNumber.format(values.ratePercent)}% per ${values.ratePeriod}`,
+        formatDuration(values.totalMonths),
+        contribution,
+      ].join(' · ');
+    }
+
+    /* ==========================================================================
+       Form validation
+       ========================================================================== */
+
+    /**
+     * Turns the text in a scenario form into checked numbers, or a message saying what to fix.
+     */
+
+    /**
+     * @typedef {object} RawScenarioInputs  The form's field values, as typed.
+     * @property {string} name
+     * @property {string} initial
+     * @property {string} rate
+     * @property {string} ratePeriod
+     * @property {string} years
+     * @property {string} months
+     * @property {string} contribution
+     * @property {string} contributionEvery
+     */
+
+    /**
+     * @typedef {object} ScenarioValues
+     * @property {string} name  Empty when the user left it blank.
+     * @property {number} initial
+     * @property {number} ratePercent
+     * @property {'year'|'month'} ratePeriod
+     * @property {number} totalMonths
+     * @property {Contribution|null} contribution
+     */
+
+    /**
+     * @typedef {{ ok: true, value: ScenarioValues } | { ok: false, error: string }} ValidationResult
+     */
+
+    const WHOLE_NUMBER = /^\d+$/;
+
+    const fail = (error) => ({ ok: false, error });
+
+    /**
+     * @param {RawScenarioInputs} raw
+     * @returns {ValidationResult}
+     */
+    function validateScenario(raw) {
+      const initial = parseMoney(raw.initial);
+      if (!Number.isFinite(initial) || initial < 0) {
+        return fail('Please enter an initial amount of £0 or more.');
+      }
+
+      const ratePercent = raw.rate.trim() === '' ? Number.NaN : Number(raw.rate);
+      if (!Number.isFinite(ratePercent)) {
+        return fail('Please enter a growth rate, even if it’s 0.');
+      }
+      if (ratePercent <= -100) {
+        return fail('The growth rate needs to be more than -100%.');
+      }
+
+      const yearsText = raw.years.trim() || '0';
+      const monthsText = raw.months.trim() || '0';
+      if (!WHOLE_NUMBER.test(yearsText) || !WHOLE_NUMBER.test(monthsText)) {
+        return fail('Please enter the time period as whole numbers of years and months.');
+      }
+      const totalMonths = Number(yearsText) * 12 + Number(monthsText);
+      if (totalMonths < 1) {
+        return fail('Please choose a time period of at least one month.');
+      }
+      if (totalMonths > MAX_MONTHS) {
+        return fail('Please choose a time period of 100 years or less.');
+      }
+
+      let contribution = null;
+      if (raw.contribution.trim() !== '') {
+        const amount = parseMoney(raw.contribution);
+        if (!Number.isFinite(amount) || amount < 0) {
+          return fail('The contribution needs to be £0 or more.');
+        }
+        if (amount > 0) contribution = { amount, everyMonths: Number(raw.contributionEvery) };
+      }
+
+      return {
+        ok: true,
+        value: {
+          name: raw.name.trim(),
+          initial,
+          ratePercent,
+          ratePeriod: /** @type {'year'|'month'} */ (raw.ratePeriod),
+          totalMonths,
+          contribution,
+        },
+      };
+    }
+
+    /* ==========================================================================
+       Line colours
+       ========================================================================== */
+
+    /**
+     * Picks a line colour for each scenario. Uses the palette first, then generates
+     * evenly spread colours so there is no limit on the number of scenarios.
+     */
+
+    const GOLDEN_ANGLE = 137.508;
+
+    /**
+     * @param {number} hue         0–360
+     * @param {number} saturation  0–100
+     * @param {number} lightness   0–100
+     * @returns {string} "#rrggbb"
+     */
+    function hslToHex(hue, saturation, lightness) {
+      const s = saturation / 100;
+      const l = lightness / 100;
+      const a = s * Math.min(l, 1 - l);
+      const channel = (n) => {
+        const k = (n + hue / 30) % 12;
+        const value = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return Math.round(value * 255).toString(16).padStart(2, '0');
+      };
+      return `#${channel(0)}${channel(8)}${channel(4)}`;
+    }
+
+    /**
+     * The first palette colour not already in use, or a new generated colour.
+     * @param {string[]} usedColours
+     * @returns {string}
+     */
+    function pickColour(usedColours) {
+      const used = new Set(usedColours.map((colour) => colour.toLowerCase()));
+
+      const free = PALETTE.find((colour) => !used.has(colour));
+      if (free) return free;
+
+      for (let step = used.size; ; step += 1) {
+        const colour = hslToHex((step * GOLDEN_ANGLE) % 360, 65, 60);
+        if (!used.has(colour)) return colour;
+      }
+    }
+
+    /* ==========================================================================
+       Scenario model
+       ========================================================================== */
+
+    /**
+     * Builds everything the page shows for one scenario from its checked inputs.
+     */
+
+    /**
+     * @typedef {ReturnType<typeof buildScenarioModel>} ScenarioModel
+     */
+
+    /**
+     * @param {object} options
+     * @param {number} options.id
+     * @param {string} options.colour
+     * @param {ScenarioValues} options.values
+     */
+    function buildScenarioModel({ id, colour, values }) {
+      const monthlyRate = toMonthlyRate(values.ratePercent, values.ratePeriod);
+      const rows = project({
+        initial: values.initial,
+        monthlyRate,
+        months: values.totalMonths,
+        contribution: values.contribution,
+      });
+
+      return {
+        colour,
+        name: values.name || `Scenario ${id}`,
+        summary: describeScenario(values),
+        totals: summarise(rows),
+        doublingMonths: timeToDouble(monthlyRate),
+        years: groupByYear(rows),
+        balances: balanceSeries(values.initial, rows),
+      };
+    }
+
+    /* ==========================================================================
+       Chart and legend
+       ========================================================================== */
+
+    /**
+     * The forecast line chart and its legend. Wraps Chart.js, which the page
+     * loads as a global in <head>.
+     */
+
+    /**
+     * @typedef {object} ChartSeries
+     * @property {string} id
+     * @property {string} label
+     * @property {number[]} data       Balance at month 0, 1, 2…
+     * @property {string} [colour]     Line colour. Not needed for the total.
+     * @property {boolean} [isTotal]   Drawn as a dashed line in the total colour.
+     */
+
+    /** Reads chart colours from the CSS tokens, so the stylesheet stays the one source of truth. */
+    function readTheme() {
+      const styles = getComputedStyle(document.documentElement);
+      const token = (name) => styles.getPropertyValue(name).trim();
+      return {
+        font: token('--font-sans'),
+        tick: token('--colour-text-subtle'),
+        grid: token('--colour-chart-grid'),
+        total: token('--colour-surface'),
+        tooltipBackground: token('--colour-surface'),
+        tooltipTitle: token('--colour-heading'),
+        tooltipBody: token('--colour-text-secondary'),
+        tooltipBorder: token('--colour-border'),
+      };
+    }
+
+    class ForecastChart {
+      /** @type {any} */ #chart = null;
+      #canvas;
+      #legend;
+      #startDate;
+      #theme;
+      /** @type {ChartSeries[]} */ #series = [];
+      /** Ids of lines the user has hidden from the legend. */
+      #hidden = new Set();
+
+      /**
+       * @param {object} options
+       * @param {HTMLCanvasElement} options.canvas
+       * @param {HTMLElement} options.legend
+       * @param {Date} options.startDate  Month 0 on the x axis.
+       */
+      constructor({ canvas, legend, startDate }) {
+        if (typeof globalThis.Chart !== 'function') {
+          throw new Error('Chart.js did not load.');
+        }
+        this.#canvas = canvas;
+        this.#legend = legend;
+        this.#startDate = startDate;
+        this.#theme = readTheme();
+
+        this.#legend.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-series-id]');
+          if (!button) return;
+          const { seriesId } = button.dataset;
+          if (this.#hidden.has(seriesId)) this.#hidden.delete(seriesId);
+          else this.#hidden.add(seriesId);
+          this.update(this.#series);
+        });
+      }
+
+      /** @param {ChartSeries[]} series */
+      update(series) {
+        this.#series = series;
+
+        const ids = new Set(series.map((item) => item.id));
+        for (const id of this.#hidden) if (!ids.has(id)) this.#hidden.delete(id);
+
+        const length = Math.max(...series.map((item) => item.data.length));
+        const labels = Array.from({ length }, (_, index) =>
+          formatMonthYear(addMonths(this.#startDate, index)),
+        );
+        const datasets = series.map((item) => this.#toDataset(item));
+
+        if (this.#chart) {
+          this.#chart.data.labels = labels;
+          this.#chart.data.datasets = datasets;
+          this.#chart.update();
+        } else {
+          this.#chart = new globalThis.Chart(this.#canvas, this.#config(labels, datasets));
+        }
+      }
+
+      clear() {
+        this.#chart?.destroy();
+        this.#chart = null;
+        this.#series = [];
+        this.#hidden.clear();
+        this.#legend.replaceChildren();
+      }
+
+      /** @param {ChartSeries} item */
+      #toDataset(item) {
+        const colour = item.isTotal ? this.#theme.total : item.colour;
+        return {
+          seriesId: item.id,
+          label: item.label,
+          data: item.data,
+          hidden: this.#hidden.has(item.id),
+          borderColor: colour,
+          backgroundColor: colour,
+          borderDash: item.isTotal ? [6, 4] : [],
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0,
+        };
+      }
+
+      #config(labels, datasets) {
+        const theme = this.#theme;
+        const font = { family: theme.font };
+
+        return {
+          type: 'line',
+          data: { labels, datasets },
+          plugins: [{ id: 'htmlLegend', afterUpdate: (chart) => this.#renderLegend(chart) }],
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: reduceMotion.matches ? false : { duration: 400 },
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: theme.tooltipBackground,
+                titleColor: theme.tooltipTitle,
+                bodyColor: theme.tooltipBody,
+                borderColor: theme.tooltipBorder,
+                borderWidth: 1,
+                padding: 10,
+                titleFont: { ...font, weight: '500' },
+                bodyFont: font,
+                callbacks: {
+                  label: (context) => ` ${context.dataset.label}: ${formatMoney(context.parsed.y)}`,
+                },
+              },
+            },
+            scales: {
+              x: {
+                grid: { color: theme.grid },
+                ticks: { color: theme.tick, font, maxRotation: 0, maxTicksLimit: 10 },
+              },
+              y: {
+                grid: { color: theme.grid },
+                ticks: { color: theme.tick, font, callback: (value) => formatMoney(value) },
+              },
+            },
+          },
+        };
+      }
+
+      /** Draws the legend below the chart, starting in line with the y axis. */
+      #renderLegend(chart) {
+        const focused = this.#legend.contains(document.activeElement)
+          ? document.activeElement.dataset.seriesId
+          : null;
+
+        const items = chart.data.datasets.map((dataset) => {
+          const visible = !this.#hidden.has(dataset.seriesId);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'legend__item';
+          button.dataset.seriesId = dataset.seriesId;
+          button.setAttribute('aria-pressed', String(visible));
+
+          const swatch = document.createElement('span');
+          swatch.className = dataset.borderDash.length
+            ? 'legend__swatch legend__swatch--dashed'
+            : 'legend__swatch';
+          swatch.style.setProperty('--swatch-colour', dataset.borderColor);
+          swatch.setAttribute('aria-hidden', 'true');
+
+          button.append(swatch, dataset.label);
+          return button;
+        });
+        this.#legend.replaceChildren(...items);
+
+        const offset =
+          this.#canvas.getBoundingClientRect().left +
+          chart.chartArea.left -
+          this.#legend.getBoundingClientRect().left;
+        this.#legend.style.setProperty('--legend-offset', `${Math.max(0, Math.round(offset))}px`);
+
+        // Re-rendering replaces the buttons, so put keyboard focus back where it was.
+        if (focused) this.#legend.querySelector(`[data-series-id="${CSS.escape(focused)}"]`)?.focus();
+      }
+    }
+
+    /* ==========================================================================
+       Scenario form and breakdown card
+       ========================================================================== */
+
+    /**
+     * The DOM for one scenario: its form and, once submitted, its breakdown card.
+     * Built from the <template> elements on this page. Text is set with
+     * textContent throughout, so user input can never be read as HTML.
+     */
+
+    const MONEY_FIELDS = ['initial', 'contribution'];
+
+    /** Finds the element marked with data-slot="name". */
+    const slot = (root, name) => root.querySelector(`[data-slot="${name}"]`);
+
+    /**
+     * Gives a cloned template unique ids, and points labels and ARIA references at them.
+     * Templates use data-id / data-for / data-labelledby / data-controls with a base name.
+     */
+    function assignIds(root, suffix) {
+      const idFor = (base) => `${base}-${suffix}`;
+      root.querySelectorAll('[data-id]').forEach((el) => {
+        el.id = idFor(el.dataset.id);
+      });
+      root.querySelectorAll('[data-for]').forEach((el) => {
+        el.htmlFor = idFor(el.dataset.for);
+      });
+      root.querySelectorAll('[data-labelledby]').forEach((el) => {
+        el.setAttribute('aria-labelledby', idFor(el.dataset.labelledby));
+      });
+      root.querySelectorAll('[data-controls]').forEach((el) => {
+        el.setAttribute('aria-controls', idFor(el.dataset.controls));
+      });
+    }
+
+    /** Keeps commas in a money field up to date while typing. */
+    function reformatMoneyField(input) {
+      const { value, caret } = formatMoneyInput(input.value, input.selectionStart ?? input.value.length);
+      if (value === input.value) return;
+      input.value = value;
+      input.setSelectionRange(caret, caret);
+    }
+
+    /** One row of the breakdown table. */
+    function tableRow(kind, period, values) {
+      const row = document.createElement('tr');
+      row.className = `table__row table__row--${kind}`;
+
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = period;
+      row.append(heading);
+
+      for (const value of values) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      return row;
+    }
+
+    /** Year rows in whole pounds, each followed by its month rows in pounds and pence. */
+    function buildRows(years) {
+      const fragment = document.createDocumentFragment();
+
+      for (const year of years) {
+        fragment.append(
+          tableRow('year', `Year ${year.year}`, [
+            formatMoney(year.contribution),
+            formatMoney(year.growth),
+            formatMoney(year.balance),
+          ]),
+        );
+        for (const month of year.months) {
+          fragment.append(
+            tableRow('month', `Month ${month.month}`, [
+              formatMoneyExact(month.contribution),
+              formatMoneyExact(month.growth),
+              formatMoneyExact(month.balance),
+            ]),
+          );
+        }
+      }
+      return fragment;
+    }
+
+    class ScenarioView {
+      /** The scenario's <section>, ready to add to the page. */
+      element;
+
+      #id;
+      #cardTemplate;
+      #fields;
+      #error;
+      #cancelButton;
+      /** @type {HTMLElement|null} */ #card = null;
+      #expanded = false;
+      #monthly = false;
+
+      /**
+       * @param {object} options
+       * @param {number} options.id
+       * @param {HTMLTemplateElement} options.formTemplate
+       * @param {HTMLTemplateElement} options.cardTemplate
+       * @param {(view: ScenarioView) => void} options.onSubmit
+       * @param {(view: ScenarioView) => void} options.onRemove  Used by both Cancel and Remove.
+       */
+      constructor({ id, formTemplate, cardTemplate, onSubmit, onRemove }) {
+        this.#id = id;
+        this.#cardTemplate = cardTemplate;
+
+        this.element = formTemplate.content.firstElementChild.cloneNode(true);
+        assignIds(this.element, id);
+        this.element.setAttribute('aria-label', `Scenario ${id}`);
+
+        const form = this.element.querySelector('form');
+        this.#fields = Object.fromEntries(
+          [...form.querySelectorAll('[data-field]')].map((el) => [el.dataset.field, el]),
+        );
+        this.#error = slot(form, 'error');
+        this.#cancelButton = form.querySelector('[data-action="cancel"]');
+
+        this.#fields.contributionEvery.append(
+          ...FREQUENCIES.map((option) => new Option(option.label, String(option.months))),
+        );
+        for (const [name, value] of Object.entries(DEFAULT_INPUTS)) this.#fields[name].value = value;
+        this.#fields.name.placeholder = `Scenario ${id}`;
+
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          onSubmit(this);
+        });
+
+        for (const name of MONEY_FIELDS) {
+          this.#fields[name].addEventListener('input', (event) => reformatMoneyField(event.currentTarget));
+        }
+
+        this.element.addEventListener('click', (event) => {
+          const button = event.target.closest('button[data-action]');
+          if (!button) return;
+
+          switch (button.dataset.action) {
+            case 'cancel':
+            case 'remove':
+              onRemove(this);
+              break;
+            case 'expand':
+              this.#expanded = !this.#expanded;
+              this.#syncCard();
+              break;
+            case 'monthly':
+              this.#monthly = !this.#monthly;
+              this.#syncCard();
+              break;
+            default:
+              break;
+          }
+        });
+      }
+
+      /** @returns {RawScenarioInputs} */
+      readInputs() {
+        return /** @type {any} */ (
+          Object.fromEntries(Object.entries(this.#fields).map(([name, el]) => [name, el.value]))
+        );
+      }
+
+      /** @param {string} message */
+      showError(message) {
+        this.#error.textContent = message;
+        this.#error.hidden = false;
+      }
+
+      clearError() {
+        this.#error.hidden = true;
+        this.#error.textContent = '';
+      }
+
+      /** Cancel is only offered on a new form that hasn't been submitted yet. */
+      setCancellable(cancellable) {
+        this.#cancelButton.hidden = !cancellable;
+      }
+
+      focusName() {
+        this.#fields.name.focus({ preventScroll: true });
+      }
+
+      /**
+       * Shows the scenario's results, replacing any earlier card. Whether the
+       * breakdown was open, and yearly or monthly, carries over.
+       * @param {ScenarioModel} model
+       */
+      render(model) {
+        const card = /** @type {HTMLElement} */ (
+          this.#cardTemplate.content.firstElementChild.cloneNode(true)
+        );
+        assignIds(card, this.#id);
+        card.style.setProperty('--scenario-colour', model.colour);
+
+        slot(card, 'name').textContent = model.name;
+        slot(card, 'summary').textContent = model.summary;
+        slot(card, 'finalBalance').textContent = formatMoney(model.totals.finalBalance);
+        slot(card, 'totalContributed').textContent = formatMoney(model.totals.totalContributed);
+        slot(card, 'totalGrowth').textContent = formatMoney(model.totals.totalGrowth);
+        slot(card, 'lastGrowth').textContent = formatMoneyExact(model.totals.lastGrowth);
+        slot(card, 'timeToDouble').textContent =
+          model.doublingMonths === null ? 'Never' : formatDuration(model.doublingMonths);
+        slot(card, 'caption').textContent = `${model.name}: balance by year and month`;
+        slot(card, 'rows').append(buildRows(model.years));
+
+        if (this.#card) this.#card.replaceWith(card);
+        else this.element.append(card);
+        this.#card = card;
+
+        this.element.setAttribute('aria-label', model.name);
+        this.#syncCard();
+      }
+
+      #syncCard() {
+        const card = this.#card;
+        if (!card) return;
+
+        card.dataset.expanded = String(this.#expanded);
+        card.dataset.view = this.#monthly ? 'monthly' : 'yearly';
+        slot(card, 'table').hidden = !this.#expanded;
+
+        const expand = card.querySelector('[data-action="expand"]');
+        expand.textContent = this.#expanded ? 'Hide breakdown' : 'Show breakdown';
+        expand.setAttribute('aria-expanded', String(this.#expanded));
+
+        const monthly = card.querySelector('[data-action="monthly"]');
+        monthly.hidden = !this.#expanded;
+        monthly.textContent = this.#monthly ? 'Show yearly' : 'Show monthly';
+      }
+    }
+
+    /* ==========================================================================
+       App controller
+       ========================================================================== */
+
+    /**
+     * Wires the page together: keeps the list of scenarios, and updates the
+     * chart and each scenario's card when something changes.
+     */
+
+    /**
+     * @typedef {object} Scenario
+     * @property {number} id
+     * @property {ScenarioView} view
+     * @property {string|null} colour  Assigned on first submit, then kept.
+     * @property {ScenarioModel|null} model  null until submitted.
+     */
+
+    /** @param {Document} doc */
+    function createApp(doc = document) {
+      const byId = (id) => doc.getElementById(id);
+      const els = {
+        chartBand: byId('chart-band'),
+        chartPanel: byId('chart-panel'),
+        chartError: byId('chart-error'),
+        legend: byId('chart-legend'),
+        list: byId('scenarios'),
+        addRow: byId('add-scenario-row'),
+        addButton: byId('add-scenario'),
+        formTemplate: /** @type {HTMLTemplateElement} */ (byId('scenario-template')),
+        cardTemplate: /** @type {HTMLTemplateElement} */ (byId('breakdown-template')),
+      };
+
+      const today = new Date();
+      const startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+
+      let chart = null;
+      try {
+        chart = new ForecastChart({ canvas: byId('chart'), legend: els.legend, startDate });
+      } catch (error) {
+        console.error(error);
+      }
+      els.chartPanel.hidden = !chart;
+      els.legend.hidden = !chart;
+      els.chartError.hidden = Boolean(chart);
+
+      /** @type {Scenario[]} */
+      const scenarios = [];
+      let nextId = 1;
+
+      function addScenario() {
+        const id = nextId;
+        nextId += 1;
+
+        /** @type {Scenario} */
+        const scenario = { id, colour: null, model: null, view: /** @type {any} */ (null) };
+        scenario.view = new ScenarioView({
+          id,
+          formTemplate: els.formTemplate,
+          cardTemplate: els.cardTemplate,
+          onSubmit: () => submitScenario(scenario),
+          onRemove: () => removeScenario(scenario),
+        });
+        scenario.view.setCancellable(scenarios.length > 0);
+
+        scenarios.push(scenario);
+        els.list.append(scenario.view.element);
+        return scenario;
+      }
+
+      /** @param {Scenario} scenario */
+      function submitScenario(scenario) {
+        const result = validateScenario(scenario.view.readInputs());
+        if (!result.ok) {
+          scenario.view.showError(result.error);
+          return;
+        }
+
+        scenario.view.clearError();
+        scenario.colour ??= pickColour(scenarios.map((item) => item.colour).filter(Boolean));
+        scenario.model = buildScenarioModel({
+          id: scenario.id,
+          colour: scenario.colour,
+          values: result.value,
+        });
+        scenario.view.render(scenario.model);
+        scenario.view.setCancellable(false);
+        refresh();
+      }
+
+      /** @param {Scenario} scenario */
+      function removeScenario(scenario) {
+        const index = scenarios.indexOf(scenario);
+        if (index === -1) return;
+
+        scenarios.splice(index, 1);
+        scenario.view.element.remove();
+        if (scenarios.length === 0) addScenario();
+        refresh();
+
+        // The button that was pressed has gone, so move focus somewhere useful.
+        if (els.addRow.hidden) scenarios[0].view.focusName();
+        else els.addButton.focus({ preventScroll: true });
+      }
+
+      function refresh() {
+        const active = scenarios.filter((scenario) => scenario.model);
+        const hasResults = active.length > 0;
+
+        // Show the band before drawing, so Chart.js can measure it.
+        els.chartBand.hidden = !hasResults;
+        els.addRow.hidden = !hasResults;
+
+        if (!chart) return;
+        if (!hasResults) {
+          chart.clear();
+          return;
+        }
+
+        const series = active.map((scenario) => ({
+          id: `scenario-${scenario.id}`,
+          label: scenario.model.name,
+          colour: scenario.colour,
+          data: scenario.model.balances,
+        }));
+        if (active.length > 1) {
+          series.push({
+            id: 'total',
+            label: 'Total',
+            isTotal: true,
+            data: combineBalances(active.map((scenario) => scenario.model.balances)),
+          });
+        }
+        chart.update(series);
+      }
+
+      els.addButton.addEventListener('click', () => {
+        const scenario = addScenario();
+        scenario.view.element.scrollIntoView({
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+          block: 'start',
+        });
+        scenario.view.focusName();
+      });
+
+      addScenario();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => createApp(document));
+  })();
+  </script>
+</body>
+</html>
