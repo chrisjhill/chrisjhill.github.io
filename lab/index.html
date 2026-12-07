@@ -39,6 +39,8 @@
       --green: #00bd7e;
       --pink: #ff6384;
       --amber: #f0a030;
+      --purple: #9966ff;
+      --teal: #4bc0c0;
 
       /* Sizing */
       --container-width: 1104px;
@@ -71,6 +73,7 @@
     }
 
     h1,
+    h2,
     p {
       margin: 0;
     }
@@ -109,18 +112,50 @@
       font-size: 0.75rem;
     }
 
+    /* Sections ----------------------------------------------------------- */
+
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 4rem;
+    }
+
+    .section__title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      color: var(--grey-100);
+      font-size: 1.75rem;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    /* A dashed construction line runs on from each heading. */
+    .section__title::after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed var(--charcoal-600);
+    }
+
     /* Tools grid --------------------------------------------------------- */
 
     .tools {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 1.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
     /* One tool: a dashed drawing that turns solid in its accent on hover. */
+    /* min-height fits a two-line name, so every row matches across sections. */
     .tool {
       display: flex;
       flex-direction: column;
+      height: 100%;
+      min-height: 240px;
       border: 1px dashed var(--grey-700);
       background: var(--charcoal-700);
       text-decoration: none;
@@ -152,6 +187,14 @@
 
     .tool--pink {
       --accent: var(--pink);
+    }
+
+    .tool--purple {
+      --accent: var(--purple);
+    }
+
+    .tool--teal {
+      --accent: var(--teal);
     }
 
     /* The icon on crosshair centre lines with a construction circle. */
@@ -194,7 +237,6 @@
 
     .tool__icon {
       position: relative;
-      z-index: 1;
       width: 56px;
       height: 56px;
       color: var(--accent);
@@ -203,7 +245,7 @@
     .tool__name {
       padding: 20px 24px 24px;
       color: var(--white);
-      font-size: 1.55rem;
+      font-size: 1.75rem;
       line-height: 1.1;
     }
 
@@ -238,46 +280,84 @@
       <p class="masthead__subtitle">Small tools for you and I</p>
     </header>
 
-    <nav class="tools" aria-label="Tools">
-      <a class="tool tool--green" href="retirement-planner/">
-        <span class="tool__figure" aria-hidden="true">
-          <span class="tool__guide"></span>
-          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/>
-          </svg>
-        </span>
-        <span class="tool__name">Retirement planner</span>
-      </a>
+    <nav class="sections" aria-label="Tools">
+      <section aria-labelledby="developer-tools">
+        <h2 class="section__title" id="developer-tools">Developer tools</h2>
+        <ul class="tools" role="list">
+        <li>
+          <a class="tool tool--pink" href="token-decoder/">
+            <span class="tool__figure" aria-hidden="true">
+              <span class="tool__guide"></span>
+              <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/><path d="M18 5l2 2"/>
+              </svg>
+            </span>
+            <span class="tool__name">Token decoder</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool tool--purple" href="beautiful-json/">
+            <span class="tool__figure" aria-hidden="true">
+              <span class="tool__guide"></span>
+              <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 4C6 4 5 5 5 7v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3"/><path d="M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/>
+              </svg>
+            </span>
+            <span class="tool__name">Beautiful JSON</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool tool--teal" href="counter/">
+            <span class="tool__figure" aria-hidden="true">
+              <span class="tool__guide"></span>
+              <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 5v14"/><path d="M10 5v14"/><path d="M14 5v14"/><path d="M18 5v14"/><path d="M3 15l18-6"/>
+              </svg>
+            </span>
+            <span class="tool__name">Counter</span>
+          </a>
+        </li>
+        </ul>
+      </section>
 
-      <a class="tool tool--amber" href="loan-calculator/">
-        <span class="tool__figure" aria-hidden="true">
-          <span class="tool__guide"></span>
-          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>
-          </svg>
-        </span>
-        <span class="tool__name">Loan calculator</span>
-      </a>
-
-      <a class="tool tool--blue" href="savings-forecast/">
-        <span class="tool__figure" aria-hidden="true">
-          <span class="tool__guide"></span>
-          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-            <ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>
-          </svg>
-        </span>
-        <span class="tool__name">Savings forecast</span>
-      </a>
-
-      <a class="tool tool--pink" href="token-decoder/">
-        <span class="tool__figure" aria-hidden="true">
-          <span class="tool__guide"></span>
-          <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/><path d="M18 5l2 2"/>
-          </svg>
-        </span>
-        <span class="tool__name">Token decoder</span>
-      </a>
+      <section aria-labelledby="financial-tools">
+        <h2 class="section__title" id="financial-tools">Financial tools</h2>
+        <ul class="tools" role="list">
+        <li>
+          <a class="tool tool--green" href="retirement-planner/">
+            <span class="tool__figure" aria-hidden="true">
+              <span class="tool__guide"></span>
+              <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/>
+              </svg>
+            </span>
+            <span class="tool__name">Retirement planner</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool tool--amber" href="loan-calculator/">
+            <span class="tool__figure" aria-hidden="true">
+              <span class="tool__guide"></span>
+              <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>
+              </svg>
+            </span>
+            <span class="tool__name">Loan calculator</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool tool--blue" href="savings-forecast/">
+            <span class="tool__figure" aria-hidden="true">
+              <span class="tool__guide"></span>
+              <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>
+              </svg>
+            </span>
+            <span class="tool__name">Savings forecast</span>
+          </a>
+        </li>
+        </ul>
+      </section>
     </nav>
   </main>
 </body>
