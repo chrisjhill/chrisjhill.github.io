@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beautiful JSON</title>
+  <meta name="description" content="Paste JSON to read it clearly.">
+  <link rel="icon" href="/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond&family=Ubuntu:wght@400;500&display=swap">
+
+  <style>
+    /* ======================================================================
+       Beautiful JSON
+       1. Tokens  2. Base  3. Layout  4. Components  5. Responsive
+       Class names follow BEM: block__element--modifier.
+       ====================================================================== */
+
+    /* 1. Tokens
+       ====================================================================== */
+
+    :root {
+      color-scheme: light;
+
+      /* Type */
+      --font-sans: Ubuntu, Helvetica, Arial, sans-serif;
+      --font-serif: "EB Garamond", Georgia, serif;
+      --font-mono: Monaco, Courier, monospace;
+
+      /* Palette: one token per colour */
+      --white: #fff;
+      --grey-50: #efefef;
+      --grey-100: #ddd;
+      --grey-200: #ccc;
+      --grey-300: #bbb;
+      --grey-400: #aaa;
+      --grey-600: #888;
+      --grey-700: #777;
+      --grey-800: #555;
+      --grey-900: #333;
+      --grey-950: #222;
+      --charcoal-600: #3a3b40;
+      --charcoal-700: #2a2b2f;
+      --charcoal-800: #1e1f22;
+      --black: #0e0e0e;
+      --blue: #36a2eb;
+      --green: #00bd7e;
+      --pink: #ff6384;
+
+      /* Shape */
+      --radius-button: 3px;
+      --radius-card: 4px;
+      --radius-control: 10px;
+      --radius-panel: 18px;
+      --shadow-card: 0 1px 3px rgb(0 0 0 / 4%);
+
+      /* Sizing */
+      --container-width: 1250px;
+      --gutter: 1.5rem;
+      --space-section: 2.5rem;
+
+      /* Motion */
+      --transition-fast: 0.15s ease;
+    }
+
+    /* 2. Base
+       ====================================================================== */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--black);
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .page {
+      min-height: 100vh;
+      color: var(--grey-900);
+      background: linear-gradient(135deg, var(--grey-50) 0%, var(--white) 100%);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.625rem;
+    }
+
+    /* 3. Layout
+       ====================================================================== */
+
+    .container {
+      max-width: var(--container-width);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .site-header {
+      margin-bottom: var(--space-section);
+      padding: 3rem 1rem 2rem;
+      border-bottom: 1px solid var(--grey-100);
+      text-align: center;
+    }
+
+    .site-header__title {
+      margin-bottom: 0.5rem;
+      color: var(--grey-950);
+      font-family: var(--font-serif);
+      font-size: 4.25rem;
+      font-weight: 400;
+      line-height: 4.875rem;
+    }
+
+    .site-header__subtitle {
+      color: var(--grey-700);
+      font-size: 1rem;
+    }
+
+    .entry {
+      margin-bottom: var(--space-section);
+    }
+
+    .results {
+      padding: var(--space-section) 0;
+      background: var(--charcoal-700);
+    }
+
+    /* 4. Components
+       ====================================================================== */
+
+    /* Reveal: collapses its content upwards while fading it out ---------- */
+
+    .reveal {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.4s ease, opacity 0.3s ease, transform 0.4s ease;
+    }
+
+    .reveal--hidden {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .reveal__inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Leaves room for the button's focus ring, which .reveal__inner would otherwise clip. */
+    .new-json {
+      padding-block: 4px;
+      text-align: center;
+    }
+
+    /* JSON input --------------------------------------------------------- */
+
+    .json-input {
+      display: block;
+      width: 100%;
+      min-height: 150px;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-control);
+      background: var(--white);
+      color: var(--grey-900);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.4rem;
+      resize: vertical;
+      transition: border-color var(--transition-fast);
+    }
+
+    .json-input::placeholder {
+      color: var(--grey-300);
+    }
+
+    .json-input:focus {
+      border-color: var(--grey-400);
+      outline: none;
+    }
+
+    /* Button ------------------------------------------------------------- */
+
+    .button {
+      padding: 0.75rem 1.75rem;
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-button);
+      background: transparent;
+      color: var(--grey-800);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+    }
+
+    .button:hover {
+      border-color: var(--grey-400);
+    }
+
+    /* Notice (error) ----------------------------------------------------- */
+
+    .notice {
+      margin-bottom: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--grey-100);
+      border-left: 3px solid var(--pink);
+      border-radius: var(--radius-card);
+      background: var(--white);
+      box-shadow: var(--shadow-card);
+    }
+
+    .notice__title {
+      margin-bottom: 0.35rem;
+      color: var(--grey-950);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.75rem;
+    }
+
+    .notice__text {
+      color: var(--grey-700);
+      font-size: 0.9rem;
+    }
+
+    .notice__code {
+      padding: 0.05rem 0.35rem;
+      border: 1px solid var(--grey-100);
+      border-radius: var(--radius-button);
+      background: var(--grey-50);
+      color: var(--grey-900);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    /* JSON viewer -------------------------------------------------------- */
+
+    .json {
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--charcoal-600);
+      border-left: 3px solid var(--blue);
+      border-radius: var(--radius-panel);
+      background: var(--charcoal-800);
+      color: var(--grey-400);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.45rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /*
+     * Every line has a gutter the width of the toggle, so keys line up.
+     * content-visibility lets the browser skip laying out lines that are off
+     * screen, which keeps large JSON quick to show.
+     */
+    .json__line {
+      position: relative;
+      padding-left: 1.5em;
+      border-radius: var(--radius-button);
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 1.45rem;
+    }
+
+    .json__line:hover {
+      background: var(--charcoal-700);
+    }
+
+    .json__toggle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 1.5em;
+      height: 1.45rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--grey-600);
+      cursor: pointer;
+    }
+
+    .json__toggle:hover {
+      color: var(--white);
+    }
+
+    /* A chevron that points down when open and right when closed. */
+    .json__toggle::before {
+      content: "";
+      width: 0.4em;
+      height: 0.4em;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform var(--transition-fast);
+    }
+
+    .json__toggle[aria-expanded="false"]::before {
+      transform: rotate(-45deg);
+    }
+
+    /* The line under each toggle joins an open object or array to its contents. */
+    .json__children {
+      margin-left: 0.75em;
+      padding-left: 0.75em;
+      border-left: 1px solid var(--charcoal-600);
+    }
+
+    .json__summary {
+      display: none;
+    }
+
+    .json__node--collapsed > .json__line > .json__summary {
+      display: inline;
+    }
+
+    .json__node--collapsed > .json__children,
+    .json__node--collapsed > .json__line--close {
+      display: none;
+    }
+
+    .json__count {
+      color: var(--grey-600);
+      font-style: italic;
+    }
+
+    .json__key {
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .json__string {
+      color: var(--green);
+    }
+
+    .json__number {
+      color: var(--blue);
+    }
+
+    .json__literal {
+      color: var(--pink);
+    }
+
+    /* Shown when its line is hovered, or when reached with the keyboard. */
+    .json__copy {
+      margin-left: 0.75rem;
+      padding: 0 0.5rem;
+      border: 1px solid var(--charcoal-600);
+      border-radius: var(--radius-button);
+      background: var(--charcoal-800);
+      color: var(--grey-400);
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      line-height: 1.2rem;
+      text-transform: uppercase;
+      vertical-align: 1px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+
+    .json__copy:hover {
+      border-color: var(--grey-600);
+      color: var(--white);
+    }
+
+    .json__line:hover > .json__copy,
+    .json__copy:focus-visible {
+      opacity: 1;
+    }
+
+    /* Lines clip what is drawn outside them, so focus rings go inside. */
+    .json__toggle:focus-visible,
+    .json__copy:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* 5. Utilities, responsive and preferences
+       ====================================================================== */
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 1rem;
+      }
+
+      .site-header__title {
+        font-size: 3rem;
+        line-height: 3.5rem;
+      }
+
+      .json {
+        padding: 1rem;
+      }
+    }
+
+    /* Touch screens have no hover, so copy buttons stay visible there. */
+    @media (hover: none) {
+      .json__copy {
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal,
+      .json-input,
+      .button,
+      .json__toggle::before,
+      .json__copy {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1 class="site-header__title">Beautiful JSON</h1>
+      <p class="site-header__subtitle">Paste JSON to read it clearly.</p>
+    </header>
+
+    <main>
+      <div class="container entry">
+        <!-- Shown until the JSON is valid. -->
+        <div class="reveal" id="entry">
+          <div class="reveal__inner">
+            <div class="notice" id="error" role="alert" hidden>
+              <h2 class="notice__title">Oh dear, this does not appear to be valid JSON</h2>
+              <p class="notice__text"><span id="error-detail"></span> Check for missing or extra commas, and that keys and text use double quotes (e.g., <code class="notice__code">{"name": "value"}</code>).</p>
+            </div>
+            <textarea class="json-input" id="json" aria-label="Your JSON" spellcheck="false" autocomplete="off"
+              placeholder="Enter your JSON here.&#10;&#10;E.g., {&quot;name&quot;: &quot;Ada&quot;, &quot;languages&quot;: [&quot;English&quot;, &quot;French&quot;]}"></textarea>
+          </div>
+        </div>
+
+        <!-- Replaces the input once the JSON is valid. -->
+        <div class="reveal reveal--hidden" id="again" inert>
+          <div class="reveal__inner">
+            <div class="new-json">
+              <button type="button" class="button" id="new-json">Enter a new JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="results" id="results" aria-label="Formatted JSON" hidden>
+        <div class="container">
+          <div class="json" id="viewer"></div>
+        </div>
+      </section>
+    </main>
+
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /** How long typing must pause before the JSON is checked. Pasting is checked at once. */
+    const TYPING_PAUSE_MS = 500;
+    /** How long a copy button says "Copied" before going back to "Copy". */
+    const COPIED_MS = 1500;
+
+    /* ====================================================================
+       Parsing
+       ==================================================================== */
+
+    /**
+     * Keeps each number exactly as written, where the browser supports it,
+     * so long numbers such as IDs don't lose digits.
+     */
+    const keepNumberSource = typeof JSON.rawJSON === 'function'
+      ? (key, value, context) => (typeof value === 'number' && context ? JSON.rawJSON(context.source) : value)
+      : undefined;
+
+    const isRawNumber = (value) => typeof JSON.isRawJSON === 'function' && JSON.isRawJSON(value);
+    const isContainer = (value) => value !== null && typeof value === 'object' && !isRawNumber(value);
+
+    /** Where the browser says a parse error is, as a line and column. Not every browser says. */
+    function errorLocation(error, text) {
+      const lineColumn = /line (\d+) column (\d+)/i.exec(error.message);
+      if (lineColumn) return { line: Number(lineColumn[1]), column: Number(lineColumn[2]) };
+
+      const position = /position (\d+)/i.exec(error.message);
+      if (!position) return null;
+      const linesBefore = text.slice(0, Number(position[1])).split('\n');
+      return { line: linesBefore.length, column: linesBefore.at(-1).length + 1 };
+    }
+
+    /** @returns {{ ok: true, value: object } | { ok: false, detail: string }} */
+    function parseJson(text) {
+      let value;
+      try {
+        value = JSON.parse(text, keepNumberSource);
+      } catch (error) {
+        const at = errorLocation(error, text);
+        return { ok: false, detail: at ? `The problem is near line ${at.line}, column ${at.column}.` : '' };
+      }
+      if (!isContainer(value)) {
+        return { ok: false, detail: 'It needs to be an object or an array, starting with { or [.' };
+      }
+      return { ok: true, value };
+    }
+
+    /* ====================================================================
+       Rendering. Built with DOM nodes and textContent, so nothing in the
+       JSON can ever be treated as HTML.
+       ==================================================================== */
+
+    /** Creates an element with a class and optional text. */
+    function element(tag, className, text = '') {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.textContent = text;
+      return node;
+    }
+
+    /** A number, string, true, false or null, as written in JSON. */
+    const primitiveText = (value) => (isRawNumber(value) ? value.rawJSON : JSON.stringify(value));
+
+    function primitiveKind(value) {
+      if (typeof value === 'string') return 'string';
+      if (typeof value === 'number' || isRawNumber(value)) return 'number';
+      return 'literal';
+    }
+
+    /** What a copy button copies: text without its quotes, objects and arrays as indented JSON. */
+    function copyText(value) {
+      if (typeof value === 'string') return value;
+      return isContainer(value) ? JSON.stringify(value, null, 2) : primitiveText(value);
+    }
+
+    /** The value each copy button copies. */
+    const copyValues = new WeakMap();
+
+    /** Cloning one prepared button is much faster than building thousands. */
+    const copyPrototype = element('button', 'json__copy', 'Copy');
+    copyPrototype.type = 'button';
+
+    function copyButton(value, name) {
+      const node = copyPrototype.cloneNode(true);
+      node.setAttribute('aria-label', `Copy ${name}`);
+      copyValues.set(node, value);
+      return node;
+    }
+
+    function line(...parts) {
+      const node = element('div', 'json__line');
+      node.append(...parts);
+      return node;
+    }
+
+    /**
+     * One value and everything inside it. Objects and arrays get a toggle,
+     * a summary for when they are collapsed, and a closing line.
+     * @param {unknown} value
+     * @param {string|null} key   The object key, or null in an array or at the top.
+     * @param {string} name       How buttons describe this value to screen readers.
+     * @param {boolean} isLast    Whether a comma follows it.
+     */
+    function renderNode(value, key, name, isLast) {
+      const comma = isLast ? '' : ',';
+      const label = key === null ? [] : [element('span', 'json__key', JSON.stringify(key)), ': '];
+
+      if (!isContainer(value)) {
+        const text = element('span', `json__${primitiveKind(value)}`, primitiveText(value));
+        return line(...label, text, comma, copyButton(value, name));
+      }
+
+      const isArray = Array.isArray(value);
+      const entries = Object.entries(value);
+      const [open, close] = isArray ? ['[', ']'] : ['{', '}'];
+      if (entries.length === 0) {
+        return line(...label, open + close + comma, copyButton(value, name));
+      }
+
+      const toggle = element('button', 'json__toggle');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-label', `Show or hide ${name}`);
+      toggle.setAttribute('aria-expanded', 'true');
+
+      const count = `${entries.length} ${isArray ? 'item' : 'key'}${entries.length === 1 ? '' : 's'}`;
+      const summary = element('span', 'json__summary');
+      summary.append(element('span', 'json__count', ` ${count} `), close + comma);
+
+      const children = element('div', 'json__children');
+      entries.forEach(([childKey, child], index) => {
+        children.append(renderNode(
+          child,
+          isArray ? null : childKey,
+          isArray ? `item ${index + 1}` : JSON.stringify(childKey),
+          index === entries.length - 1,
+        ));
+      });
+
+      const closing = line(close + comma);
+      closing.classList.add('json__line--close');
+
+      const node = element('div', 'json__node');
+      node.append(line(toggle, ...label, open, summary, copyButton(value, name)), children, closing);
+      return node;
+    }
+
+    /* ====================================================================
+       Page
+       ==================================================================== */
+
+    const input = document.getElementById('json');
+    const entry = document.getElementById('entry');
+    const again = document.getElementById('again');
+    const newJsonButton = document.getElementById('new-json');
+    const error = document.getElementById('error');
+    const errorDetail = document.getElementById('error-detail');
+    const results = document.getElementById('results');
+    const viewer = document.getElementById('viewer');
+    const copyStatus = document.getElementById('copy-status');
+
+    /** Swaps between the JSON input and the "Enter a new JSON" button. */
+    function showInput(visible) {
+      entry.classList.toggle('reveal--hidden', !visible);
+      again.classList.toggle('reveal--hidden', visible);
+      entry.inert = !visible;
+      again.inert = visible;
+      (visible ? input : newJsonButton).focus({ preventScroll: true });
+    }
+
+    function update() {
+      const text = input.value;
+      const result = text.trim() ? parseJson(text) : null;
+
+      error.hidden = !result || result.ok;
+      results.hidden = !result?.ok;
+      if (!result) return;
+      if (!result.ok) {
+        errorDetail.textContent = result.detail;
+        return;
+      }
+
+      viewer.replaceChildren(renderNode(result.value, null, 'everything', true));
+      showInput(false);
+    }
+
+    async function copy(target) {
+      let message = 'Copied';
+      try {
+        await navigator.clipboard.writeText(copyText(copyValues.get(target)));
+      } catch {
+        message = 'Couldn’t copy';
+      }
+      target.textContent = message;
+      copyStatus.textContent = message;
+      setTimeout(() => {
+        target.textContent = 'Copy';
+        copyStatus.textContent = '';
+      }, COPIED_MS);
+    }
+
+    /* Events ------------------------------------------------------------- */
+
+    let pendingUpdate;
+    input.addEventListener('input', (event) => {
+      clearTimeout(pendingUpdate);
+      const pasted = event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop';
+      pendingUpdate = setTimeout(update, pasted ? 0 : TYPING_PAUSE_MS);
+    });
+
+    newJsonButton.addEventListener('click', () => {
+      input.value = '';
+      update();
+      showInput(true);
+    });
+
+    viewer.addEventListener('click', (event) => {
+      const toggle = event.target.closest('.json__toggle');
+      if (toggle) {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        toggle.closest('.json__node').classList.toggle('json__node--collapsed', open);
+        return;
+      }
+
+      const copyTarget = event.target.closest('.json__copy');
+      if (copyTarget) copy(copyTarget);
+    });
+  })();
+  </script>
+</body>
+</html>
