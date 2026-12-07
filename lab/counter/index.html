@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counter</title>
+  <meta name="description" content="Count the words and characters in any text.">
+  <link rel="icon" href="/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond&family=Ubuntu:wght@400;500&display=swap">
+
+  <style>
+    /* ======================================================================
+       Counter
+       1. Tokens  2. Base  3. Layout  4. Components  5. Responsive
+       Class names follow BEM: block__element--modifier.
+       ====================================================================== */
+
+    /* 1. Tokens
+       ====================================================================== */
+
+    :root {
+      color-scheme: light;
+
+      /* Type */
+      --font-sans: Ubuntu, Helvetica, Arial, sans-serif;
+      --font-serif: "EB Garamond", Georgia, serif;
+
+      /* Palette: one token per colour */
+      --white: #fff;
+      --grey-50: #efefef;
+      --grey-100: #ddd;
+      --grey-600: #888;
+      --grey-700: #777;
+      --grey-950: #222;
+      --charcoal-600: #3a3b40;
+      --charcoal-700: #2a2b2f;
+      --charcoal-800: #1e1f22;
+      --black: #0e0e0e;
+      --blue: #36a2eb;
+
+      /* Shape */
+      --radius-panel: 18px;
+
+      /* Sizing */
+      --container-width: 1250px;
+      --gutter: 1.5rem;
+      --space-section: 2.5rem;
+
+      /* Motion */
+      --transition-fast: 0.15s ease;
+    }
+
+    /* 2. Base
+       ====================================================================== */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--black);
+    }
+
+    h1,
+    h2,
+    p,
+    dl,
+    dd {
+      margin: 0;
+    }
+
+    .page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--grey-50) 0%, var(--white) 100%);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.625rem;
+    }
+
+    /* 3. Layout
+       ====================================================================== */
+
+    .container {
+      max-width: var(--container-width);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .site-header {
+      padding: 3rem 1rem 2rem;
+      text-align: center;
+    }
+
+    .site-header__title {
+      margin-bottom: 0.5rem;
+      color: var(--grey-950);
+      font-family: var(--font-serif);
+      font-size: 4.25rem;
+      font-weight: 400;
+      line-height: 4.875rem;
+    }
+
+    .site-header__subtitle {
+      color: var(--grey-700);
+      font-size: 1rem;
+    }
+
+    /* Counts on the left, text on the right. */
+    .workspace {
+      padding: var(--space-section) 0;
+      background: var(--charcoal-700);
+      color: var(--white);
+    }
+
+    .workspace__grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-section);
+    }
+
+    .workspace__heading {
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--charcoal-600);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.75rem;
+    }
+
+    /* 4. Components
+       ====================================================================== */
+
+    /* Counts ------------------------------------------------------------- */
+
+    .stat {
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--charcoal-600);
+    }
+
+    .stat:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .stat__label {
+      color: var(--grey-600);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .stat__value {
+      color: var(--grey-100);
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat__detail {
+      display: block;
+      color: var(--grey-600);
+      font-size: 0.78rem;
+    }
+
+    /* Text input --------------------------------------------------------- */
+
+    .text-input {
+      display: block;
+      width: 100%;
+      min-height: 360px;
+      margin-top: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--charcoal-600);
+      border-left: 3px solid var(--blue);
+      border-radius: var(--radius-panel);
+      background: var(--charcoal-800);
+      color: var(--grey-100);
+      font: inherit;
+      resize: vertical;
+      transition: border-color var(--transition-fast);
+    }
+
+    .text-input::placeholder {
+      color: var(--grey-700);
+    }
+
+    .text-input:focus {
+      border-color: var(--grey-600);
+      border-left-color: var(--blue);
+      outline: none;
+    }
+
+    /* 5. Responsive and preferences
+       ====================================================================== */
+
+    @media (max-width: 760px) {
+      .workspace__grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 1rem;
+      }
+
+      .site-header__title {
+        font-size: 3rem;
+        line-height: 3.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .text-input {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1 class="site-header__title">Counter</h1>
+      <p class="site-header__subtitle">Count the words and characters in any text.</p>
+    </header>
+
+    <main class="workspace">
+      <div class="container workspace__grid">
+        <section aria-labelledby="counts-heading">
+          <h2 class="workspace__heading" id="counts-heading">Counts</h2>
+          <dl>
+            <div class="stat">
+              <dt class="stat__label">Words</dt>
+              <dd class="stat__value" id="words">0</dd>
+            </div>
+            <div class="stat">
+              <dt class="stat__label">Characters</dt>
+              <dd class="stat__value"><span id="characters">0</span>
+                <span class="stat__detail"><span id="characters-no-spaces">0</span> without spaces</span></dd>
+            </div>
+            <div class="stat">
+              <dt class="stat__label">Letters</dt>
+              <dd class="stat__value" id="letters">0</dd>
+            </div>
+            <div class="stat">
+              <dt class="stat__label">Numbers</dt>
+              <dd class="stat__value" id="numbers">0</dd>
+            </div>
+            <div class="stat">
+              <dt class="stat__label">Special characters</dt>
+              <dd class="stat__value" id="special">0</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="text-heading">
+          <h2 class="workspace__heading" id="text-heading">Your text</h2>
+          <textarea class="text-input" id="text" aria-labelledby="text-heading" spellcheck="false"
+            placeholder="Enter or paste your text here."></textarea>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ====================================================================
+       Counting
+       A character is what a reader sees as one: an emoji such as 👍🏽 or an
+       accented letter is one character, however many code points it uses.
+       Each character is a letter, a number, a space or a special character,
+       so those four always add up to the total.
+       ==================================================================== */
+
+    const characters = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+    /**
+     * A word is a run of letters and numbers, which may be joined by an
+     * apostrophe, hyphen or full stop: "don't", "e-mail" and "3.5" are one word each.
+     */
+    const WORD = /[\p{L}\p{N}\p{M}]+(?:['’\-.][\p{L}\p{N}\p{M}]+)*/gu;
+    const LETTER = /^\p{L}/u;
+    const NUMBER = /^\p{N}/u;
+    const SPACE = /^\s/u;
+
+    function count(text) {
+      const totals = { words: 0, characters: 0, spaces: 0, letters: 0, numbers: 0, special: 0 };
+
+      for (const { segment } of characters.segment(text)) {
+        totals.characters += 1;
+        if (LETTER.test(segment)) totals.letters += 1;
+        else if (NUMBER.test(segment)) totals.numbers += 1;
+        else if (SPACE.test(segment)) totals.spaces += 1;
+        else totals.special += 1;
+      }
+      for (const _ of text.matchAll(WORD)) totals.words += 1;
+
+      return totals;
+    }
+
+    /* ====================================================================
+       Page
+       ==================================================================== */
+
+    const input = document.getElementById('text');
+    const numberFormat = new Intl.NumberFormat('en-GB');
+    const outputs = {
+      words: document.getElementById('words'),
+      characters: document.getElementById('characters'),
+      charactersNoSpaces: document.getElementById('characters-no-spaces'),
+      letters: document.getElementById('letters'),
+      numbers: document.getElementById('numbers'),
+      special: document.getElementById('special'),
+    };
+
+    function update() {
+      const totals = count(input.value);
+      const shown = { ...totals, charactersNoSpaces: totals.characters - totals.spaces };
+      for (const [name, output] of Object.entries(outputs)) {
+        output.textContent = numberFormat.format(shown[name]);
+      }
+    }
+
+    /* Counting a very long text on every keystroke could lag, so wait for the next frame. */
+    let frame = 0;
+    input.addEventListener('input', () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    });
+  })();
+  </script>
+</body>
+</html>
